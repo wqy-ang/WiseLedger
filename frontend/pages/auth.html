@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>账号 · 智账</title>
+  <link rel="stylesheet" href="/assets/css/demo.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <script src="/assets/js/auth.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="智账首页">智账</a>
+    <nav aria-label="主导航">
+      <a href="/">收支总览</a>
+      <a class="nav-current" id="account-location" href="/login" aria-current="page">账号</a>
+    </nav>
+  </aside>
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <h1 id="auth-title">登录智账</h1>
+      <form id="auth-form" method="post" action="/api/auth/login">
+        <label for="username">用户名</label>
+        <input id="username" name="username" type="text" autocomplete="username"
+               minlength="3" maxlength="50" required>
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               maxlength="128" required>
+        <p class="form-hint" id="password-hint" hidden>密码需为 8 至 128 个字符。</p>
+        <button id="auth-submit" type="submit">登录</button>
+        <p class="form-status" id="auth-status" role="status" hidden></p>
+      </form>
+      <p class="auth-switch" id="auth-switch">
+        <span id="switch-text">还没有账号？</span>
+        <a id="switch-link" href="/register">去注册</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>

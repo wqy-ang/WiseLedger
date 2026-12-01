@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>用户管理 · 智账</title>
+  <link rel="stylesheet" href="/assets/css/demo.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+  <script src="/assets/js/admin.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/admin" aria-label="智账管理员后台">智账</a>
+    <nav aria-label="管理员导航">
+      <a class="nav-current" href="/admin" aria-current="page">用户管理</a>
+    </nav>
+    <button id="admin-logout" class="admin-logout" type="button">退出登录</button>
+  </aside>
+  <main class="admin-main">
+    <header class="page-heading">
+      <div>
+        <p class="admin-caption">管理员后台</p>
+        <h1>注册用户</h1>
+      </div>
+      <span id="user-total" role="status"></span>
+    </header>
+
+    <p id="admin-feedback" class="admin-feedback" role="status" hidden></p>
+    <section class="admin-panel" aria-label="注册用户列表">
+      <div class="admin-table-scroll" tabindex="0" aria-label="用户表格，可横向滚动">
+        <table>
+          <thead><tr><th scope="col">用户 ID</th><th scope="col">用户名</th>
+            <th scope="col">注册时间</th><th scope="col" class="admin-actions">操作</th></tr></thead>
+          <tbody id="user-rows"></tbody>
+        </table>
+      </div>
+      <div class="admin-pager">
+        <button id="previous-page" type="button" class="button-muted" disabled>上一页</button>
+        <span id="admin-page">第 1 页</span>
+        <button id="next-page" type="button" class="button-muted" disabled>下一页</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="user-dialog" class="admin-dialog" aria-labelledby="cancel-title">
+    <h2 id="cancel-title">注销用户</h2>
+    <p id="cancel-detail"></p>
+    <p id="cancel-error" class="admin-feedback" role="alert" hidden></p>
+    <div class="admin-dialog-actions">
+      <button id="cancel-action" class="button-muted" type="button">取消</button>
+      <button id="confirm-action" class="button-danger" type="button">确认注销</button>
+    </div>
+  </dialog>
+</body>
+</html>

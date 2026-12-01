@@ -1,0 +1,115 @@
+.account-nav {
+  margin-top: 1.1rem;
+  padding: 0.9rem 0.2rem 0;
+  border-top: 1px solid #365263;
+}
+
+.account-nav a,
+.account-nav button {
+  color: #fff;
+}
+
+.account-nav a {
+  display: inline-block;
+  padding: 0.4rem 0.65rem;
+  text-decoration: none;
+}
+
+.account-nav a:hover {
+  text-decoration: underline;
+}
+
+.account-nav button {
+  min-height: 0;
+  margin-top: 0.55rem;
+  padding: 0.3rem 0.6rem;
+  border-color: #446878;
+  background: #1e3b4a;
+  font-size: 0.9rem;
+}
+
+.account-nav span {
+  display: block;
+  padding: 0.25rem 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+#account-status {
+  margin-top: 0.55rem;
+  color: #ffe1b0;
+  font-size: 0.9rem;
+}
+
+.auth-main {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding-top: clamp(2rem, 10vh, 6rem);
+}
+
+.auth-card {
+  width: min(100%, 29rem);
+  padding: clamp(1.4rem, 4vw, 2.3rem);
+}
+
+.auth-card h1 {
+  font-size: clamp(1.6rem, 4vw, 2.15rem);
+}
+
+.auth-card form {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.55rem 0 1.1rem;
+}
+
+.auth-card label {
+  font-weight: 650;
+}
+
+.auth-card input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #a4bec4;
+  border-radius: 0.52rem;
+  color: inherit;
+  font: inherit;
+}
+
+.auth-card input + label {
+  margin-top: 0.6rem;
+}
+
+.auth-card button {
+  margin-top: 0.55rem;
+}
+
+.form-hint, .auth-switch {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.form-status {
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.45rem;
+  background: #e4f2ee;
+  color: #205753;
+}
+
+.form-status[data-state="error"] {
+  background: #fff5e0;
+  color: #714815;
+}
+
+.auth-switch a {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .account-nav {
+    flex-basis: 100%;
+    margin: 0;
+    padding-top: 0.35rem;
+  }
+}

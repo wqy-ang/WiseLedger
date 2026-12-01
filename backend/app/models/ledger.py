@@ -1,0 +1,88 @@
+"""ORM mappings for the existing MySQL tables defined in init.sql."""
+
+from datetime import date, datetime
+from decimal import Decimal
+
+from sqlalchemy import CheckConstraint, FetchedValue, ForeignKey, ForeignKeyConstraint
+from sqlalchemy import Index, String, UniqueConstraint, text
+from sqlalchemy.dialects.mysql import BIGINT, DECIMAL, ENUM, TIMESTAMP
+from sqlalchemy.orm import Mapped, mapped_column
+
+from ..database import Base
+
+
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (UniqueConstraint("username", name="uq_users_username"),)
+
+    id: Mapped[int] = mapped_column(BIGINT(unsigned=True), primary_key=True)
+    username: Mapped[str] = mapped_column(String(50))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(ENUM("user", "admin"), server_default="user")
+    created_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
+
+
+class Category(Base):
+    __tablename__ = "categories"
+    __table_args__ = (
+        UniqueConstraint("kind", "name", name="uq_categories_kind_name"),
+        UniqueConstraint("id", "kind", name="uq_categories_id_kind"),
+    )
+
+    id: Mapped[int] = mapped_column(BIGINT(unsigned=True), primary_key=True)
+    name: Mapped[str] = mapped_column(String(50))
+    kind: Mapped[str] = mapped_column(ENUM("income", "expense"))
+
+
+class Transaction(Base):
+    __tablename__ = "transactions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["category_id", "kind"],
+            ["categories.id", "categories.kind"],
+            name="fk_transactions_category_kind",
+        ),
+        CheckConstraint("amount > 0", name="chk_transactions_positive"),
+        Index("ix_transactions_user_date", "user_id", "occurred_on"),
+        Index("ix_transactions_category_kind", "category_id", "kind"),
+    )
+
+    id: Mapped[int] = mapped_column(BIGINT(unsigned=True), primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        BIGINT(unsigned=True), ForeignKey("users.id", name="fk_transactions_user")
+    )
+    category_id: Mapped[int] = mapped_column(BIGINT(unsigned=True))
+    kind: Mapped[str] = mapped_column(ENUM("income", "expense"))
+    amount: Mapped[Decimal] = mapped_column(DECIMAL(12, 2))
+    occurred_on: Mapped[date]
+    note: Mapped[str | None] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
+    updated_at: Mapped[datetime] = mapped_column(
+        TIMESTAMP,
+        server_default=text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+        server_onupdate=FetchedValue(),
+    )
+
+
+class Budget(Base):
+    __tablename__ = "budgets"
+    __table_args__ = (
+        UniqueConstraint("user_id", "budget_month", name="uq_budgets_user_month"),
+        CheckConstraint("EXTRACT(DAY FROM budget_month) = 1", name="chk_budgets_month_start"),
+        CheckConstraint("amount > 0", name="chk_budgets_positive"),
+        CheckConstraint("alert_percent BETWEEN 0 AND 100", name="chk_budgets_alert_percent"),
+    )
+
+    id: Mapped[int] = mapped_column(BIGINT(unsigned=True), primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        BIGINT(unsigned=True), ForeignKey("users.id", name="fk_budgets_user")
+    )
+    budget_month: Mapped[date]
+    amount: Mapped[Decimal] = mapped_column(DECIMAL(12, 2))
+    alert_percent: Mapped[Decimal] = mapped_column(DECIMAL(5, 2), server_default=text("80.00"))
+    created_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
+    updated_at: Mapped[datetime] = mapped_column(
+        TIMESTAMP,
+        server_default=text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+        server_onupdate=FetchedValue(),
+    )

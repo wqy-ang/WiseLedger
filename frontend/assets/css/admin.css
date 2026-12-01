@@ -1,0 +1,134 @@
+.admin-main {
+  width: min(100%, 78rem);
+}
+
+.admin-caption, #user-total {
+  color: var(--muted);
+}
+
+.admin-caption {
+  margin-bottom: 0.35rem;
+}
+
+.admin-logout {
+  margin-top: 1.25rem;
+  border-color: #456375;
+  background: #1e3b4a;
+}
+
+.admin-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.admin-table-scroll {
+  overflow-x: auto;
+}
+
+.admin-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table-scroll th, .admin-table-scroll td {
+  padding: 0.8rem 0.9rem;
+  border-bottom: 1px solid #e8eff1;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.admin-table-scroll thead {
+  background: #e8f0f2;
+  color: #223e4c;
+}
+
+.admin-table-scroll .admin-actions {
+  text-align: right;
+}
+
+.admin-table-scroll .table-message {
+  padding: 2.5rem 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.admin-table-scroll .user-name {
+  min-width: 7rem;
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.cancel-user {
+  min-height: 2rem;
+  padding: 0.25rem 0.55rem;
+  border-color: #e2bdc2;
+  background: #fff;
+  color: #96363b;
+}
+
+.cancel-user:hover {
+  background: #fcebed;
+}
+
+.admin-pager, .admin-dialog-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding: 0.9rem;
+}
+
+.button-muted {
+  border-color: #ccdce1;
+  background: #edf4f5;
+  color: #264857;
+}
+
+.button-danger {
+  border-color: #952e35;
+  background: #952e35;
+}
+
+.admin-feedback {
+  padding: 0.75rem;
+  margin: 0.75rem 0;
+  border-radius: 0.55rem;
+  background: #e4f2ee;
+  color: #205753;
+}
+
+.admin-feedback[data-state="error"], #cancel-error {
+  background: #fcebed;
+  color: #87323a;
+}
+
+.admin-dialog {
+  width: min(calc(100% - 2rem), 27rem);
+  padding: 1.45rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.admin-dialog::backdrop {
+  background: #10233259;
+}
+
+#cancel-detail {
+  margin: 0.75rem 0;
+}
+
+.admin-dialog-actions {
+  padding: 0.45rem 0 0;
+}
+
+@media (max-width: 760px) {
+  .admin-logout { margin: 0; }
+}
+
+@media (max-width: 480px) {
+  .admin-pager { justify-content: center; }
+}

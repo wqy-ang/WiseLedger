@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>记账分类 · 智账</title>
+  <link rel="stylesheet" href="../assets/css/demo.css">
+  <link rel="stylesheet" href="../assets/css/auth.css">
+  <script src="../assets/js/demo.js" defer></script>
+  <script src="../assets/js/account.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" id="home-link">智账</a>
+    <nav aria-label="主导航">
+      <a href="/">收支总览</a>
+      <a class="nav-current" href="#categories" aria-current="page">记账分类</a>
+      <a href="/transactions">收支明细</a>
+      <a href="http://127.0.0.1:8000/docs" id="docs-link">接口文档 <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="account-nav" id="account-nav" hidden>
+      <div id="guest-links">
+        <a href="/login">登录</a>
+        <a href="/register">注册</a>
+      </div>
+      <div id="signed-in" hidden>
+        <span id="signed-in-user"></span>
+        <button id="logout" type="button">退出登录</button>
+        <p id="account-status" role="status" hidden></p>
+      </div>
+    </div>
+  </aside>
+  <main id="categories">
+    <header class="page-heading">
+      <h1>记账分类</h1>
+      <button id="reload" type="button">刷新分类</button>
+    </header>
+
+    <div class="overview" aria-label="分类数量">
+      <div class="summary">
+        <span>全部分类</span>
+        <strong id="total-count">—</strong>
+      </div>
+      <div class="summary">
+        <span>收入分类</span>
+        <strong id="income-count">—</strong>
+      </div>
+      <div class="summary">
+        <span>支出分类</span>
+        <strong id="expense-count">—</strong>
+      </div>
+    </div>
+
+    <div class="connection">
+      <p id="load-status" role="status">正在读取分类…</p>
+      <a id="open-local" href="http://127.0.0.1:8000/" hidden>打开本地网站 ↗</a>
+    </div>
+
+    <div class="groups">
+      <section aria-labelledby="income-heading">
+        <h2 id="income-heading">收入</h2>
+        <ul id="income-list"></ul>
+      </section>
+      <section aria-labelledby="expense-heading">
+        <h2 id="expense-heading">支出</h2>
+        <ul id="expense-list"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

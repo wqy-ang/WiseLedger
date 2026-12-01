@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>收支总览 · 智账</title>
+  <link rel="stylesheet" href="./assets/css/demo.css">
+  <link rel="stylesheet" href="./assets/css/auth.css">
+  <link rel="stylesheet" href="./assets/css/monthly.css">
+  <script src="./assets/js/account.js" defer></script>
+  <script src="./assets/js/monthly.js" defer></script>
+</head>
+<body data-page="overview">
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="智账首页">智账</a>
+    <nav aria-label="主导航">
+      <a href="/" data-nav="overview">收支总览</a>
+      <a href="/transactions">收支明细</a>
+      <a href="/budgets" data-nav="budget">预算管理</a>
+      <a href="/statistics" data-nav="statistics">统计分析</a>
+      <a href="/categories">记账分类</a>
+    </nav>
+    <div class="account-nav" id="account-nav" hidden>
+      <div id="guest-links"><a id="login-link" href="/login">登录</a><a id="register-link" href="/register">注册</a></div>
+      <div id="signed-in" hidden>
+        <span id="signed-in-user"></span>
+        <button id="logout" type="button">退出登录</button>
+        <p id="account-status" role="status" hidden></p>
+      </div>
+    </div>
+  </aside>
+  <main class="monthly-main">
+    <header class="page-heading">
+      <div class="heading-controls">
+        <h1 id="page-title">收支总览</h1>
+        <label for="report-month" class="month-control">月份
+          <input id="report-month" type="month" min="1000-01" max="9999-12">
+        </label>
+      </div>
+      <a class="action-button only-overview" href="/transactions?add=1" id="quick-add">＋ 记一笔</a>
+    </header>
+    <p id="report-message" class="report-message" role="status">正在读取月度数据…</p>
+    <a id="report-cta" href="http://127.0.0.1:8000/" hidden>打开本地网站</a>
+
+    <div id="report-content" hidden>
+      <div class="metric-grid except-budget" aria-label="月度收支汇总">
+        <div class="metric"><span>本月收入</span><strong id="month-income">—</strong></div>
+        <div class="metric"><span>本月支出</span><strong id="month-expense">—</strong></div>
+        <div class="metric"><span>本月结余</span><strong id="month-balance">—</strong></div>
+      </div>
+
+      <div class="report-grid">
+        <section class="report-panel budget-panel except-statistics" aria-labelledby="budget-heading">
+          <div class="panel-heading">
+            <h2 id="budget-heading">本月预算</h2>
+            <a class="inline-action only-overview" href="/budgets" id="budget-link">管理预算 →</a>
+            <button class="only-budget" type="button" id="edit-budget">设置预算</button>
+          </div>
+          <dl class="budget-metrics">
+            <div><dt>总预算</dt><dd id="budget-amount">—</dd></div>
+            <div><dt>已支出</dt><dd id="budget-spent">—</dd></div>
+            <div><dt id="budget-remaining-label">剩余额度</dt><dd id="budget-remaining">—</dd></div>
+          </dl>
+          <div id="budget-progress-row" class="budget-progress" hidden>
+            <progress id="budget-progress" max="100" value="0" aria-label="预算使用比例"></progress>
+            <span id="budget-percent"></span>
+          </div>
+          <p id="budget-notice" class="budget-notice"></p>
+        </section>
+
+        <section class="report-panel category-panel" aria-labelledby="chart-title">
+          <div class="panel-heading">
+            <h2 id="chart-title">分类支出</h2>
+            <label for="chart-kind" class="chart-selector only-statistics">类型
+              <select id="chart-kind">
+                <option value="expense">支出</option>
+                <option value="income">收入</option>
+              </select>
+            </label>
+            <a class="inline-action only-overview" href="/statistics" id="statistics-link">查看统计 →</a>
+          </div>
+          <p class="chart-summary">
+            <span id="chart-total"></span>
+            <span id="chart-record-count"></span>
+          </p>
+          <ul class="chart" id="category-chart"></ul>
+          <p class="quiet" id="chart-empty" hidden></p>
+        </section>
+      </div>
+
+      <section class="report-panel only-overview" aria-labelledby="recent-heading">
+        <div class="panel-heading">
+          <h2 id="recent-heading">最近收支明细</h2>
+          <a class="inline-action" href="/transactions" id="details-link">查看明细 →</a>
+        </div>
+        <div class="recent-scroll" tabindex="0" aria-label="最近收支表格，可横向滚动">
+          <table>
+            <thead><tr><th scope="col">日期</th><th scope="col">分类</th><th scope="col">备注</th><th scope="col">金额（元）</th></tr></thead>
+            <tbody id="recent-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="budget-dialog" class="budget-dialog" aria-labelledby="budget-dialog-title">
+    <form id="budget-form" method="post">
+      <h2 id="budget-dialog-title">设置月度预算</h2>
+      <p id="budget-month-label" class="quiet"></p>
+      <label for="budget-input">预算金额（元）</label>
+      <input id="budget-input" name="amount" type="text" inputmode="decimal" maxlength="13"
+             pattern="[0-9]{1,10}(\.[0-9]{1,2})?" placeholder="例如 1500.00" required>
+      <p class="quiet">预算按支出计算，达到 80% 和 100% 时提醒。</p>
+      <p id="budget-form-error" class="report-message" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="save-budget" type="submit">保存</button>
+        <button id="cancel-budget" type="button" class="button-secondary">取消</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

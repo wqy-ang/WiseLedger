@@ -1,0 +1,247 @@
+.ledger-main {
+  width: min(100%, 91rem);
+}
+
+.filters, .ledger-panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+}
+
+.filters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.8rem 1rem;
+  padding: 1rem;
+}
+
+.filters label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.filters input, .filters select,
+.record-dialog input:not([type="radio"]), .record-dialog select, .record-dialog textarea {
+  min-height: 2.65rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #adbec6;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.filters select {
+  min-width: 7rem;
+}
+
+.secondary {
+  border-color: #ccdce1;
+  background: #edf4f5;
+  color: #264857;
+}
+
+.ledger-status {
+  margin: 0.85rem 0;
+  color: var(--muted);
+}
+
+.ledger-status[data-state="error"], #form-status {
+  color: #922e31;
+}
+
+.ledger-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead {
+  background: #e8f0f2;
+  color: #223e4c;
+}
+
+th, td {
+  padding: 0.78rem 0.88rem;
+  border-bottom: 1px solid #e7eef0;
+  text-align: left;
+}
+
+th, td:not(.note-cell, .table-message) {
+  white-space: nowrap;
+}
+
+.note-cell {
+  min-width: 7rem;
+  max-width: 21rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+td.table-message {
+  padding: 2.5rem 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.amount, .actions {
+  text-align: right;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.amount.income {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.amount.expense {
+  color: #263e4d;
+  font-weight: 650;
+}
+
+.actions button {
+  min-height: 2rem;
+  padding: 0.25rem 0.45rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--teal);
+}
+
+.actions .delete-action {
+  color: #a33b3e;
+}
+
+.actions button:hover {
+  background: #edf4f5;
+}
+
+.pager, .pager > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.pager {
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+}
+
+.pager button {
+  min-height: 2.15rem;
+  padding: 0.35rem 0.65rem;
+}
+
+.record-dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 28rem);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 1.45rem;
+  border: 0;
+  border-left: 1px solid var(--line);
+  color: inherit;
+  background: #fff;
+  box-shadow: -0.4rem 0 2.5rem #10233226;
+}
+
+.record-dialog::backdrop {
+  background: #10233259;
+}
+
+.record-dialog form {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  min-height: 100%;
+}
+
+.dialog-heading, .dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dialog-heading {
+  margin-bottom: 0.45rem;
+}
+
+.dialog-heading h2 {
+  font-size: 1.55rem;
+}
+
+.close-dialog {
+  min-height: 2.3rem;
+  min-width: 2.3rem;
+  padding: 0;
+  font-size: 1.4rem;
+}
+
+.kind-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kind-options legend {
+  margin-bottom: 0.55rem;
+}
+
+.kind-options label {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.kind-options label:has(input:checked) {
+  border-color: var(--teal);
+  background: #e4f2ee;
+}
+
+.record-dialog textarea {
+  resize: vertical;
+}
+
+.dialog-actions {
+  justify-content: flex-start;
+  padding-top: 0.6rem;
+}
+
+.dialog-actions button {
+  flex: 1;
+}
+
+@media (max-width: 500px) {
+  .filters label {
+    width: 100%;
+  }
+
+  .filters input, .filters select {
+    width: 100%;
+  }
+}

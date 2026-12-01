@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>收支明细 · 智账</title>
+  <link rel="stylesheet" href="/assets/css/demo.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <link rel="stylesheet" href="/assets/css/transactions.css">
+  <script src="/assets/js/account.js" defer></script>
+  <script src="/assets/js/transactions.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="智账首页">智账</a>
+    <nav aria-label="主导航">
+      <a href="/">收支总览</a>
+      <a class="nav-current" href="/transactions" aria-current="page">收支明细</a>
+      <a href="/budgets">预算管理</a>
+      <a href="/statistics">统计分析</a>
+      <a href="/docs">接口文档 <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="account-nav" id="account-nav" hidden>
+      <div id="guest-links">
+        <a href="/login?next=%2Ftransactions">登录</a>
+        <a href="/register?next=%2Ftransactions">注册</a>
+      </div>
+      <div id="signed-in" hidden>
+        <span id="signed-in-user"></span>
+        <button id="logout" type="button">退出登录</button>
+        <p id="account-status" role="status" hidden></p>
+      </div>
+    </div>
+  </aside>
+  <main class="ledger-main">
+    <header class="page-heading">
+      <h1>收支明细</h1>
+      <button id="add-record" type="button" disabled>＋ 记一笔</button>
+    </header>
+
+    <form id="record-filters" class="filters">
+      <label>月份 <input name="month" type="month" min="1000-01" max="9999-12"></label>
+      <label>收支类型
+        <select name="kind">
+          <option value="">全部</option>
+          <option value="expense">支出</option>
+          <option value="income">收入</option>
+        </select>
+      </label>
+      <label>分类 <select name="category"><option value="">全部</option></select></label>
+      <button type="submit">查询</button>
+      <button type="button" class="secondary" id="clear-filters">清除筛选</button>
+    </form>
+
+    <p class="ledger-status" id="ledger-status" role="status">正在读取收支记录…</p>
+    <section class="ledger-panel" aria-label="收支记录">
+      <div class="table-scroll" tabindex="0" aria-label="收支表格，可横向滚动">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">日期</th>
+              <th scope="col">类型</th>
+              <th scope="col">分类</th>
+              <th scope="col">备注</th>
+              <th scope="col" class="amount">金额（元）</th>
+              <th scope="col" class="actions">操作</th>
+            </tr>
+          </thead>
+          <tbody id="record-rows"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="record-total"></span>
+        <div>
+          <button type="button" id="page-prev" class="secondary" disabled>上一页</button>
+          <span id="page-number" aria-live="polite">第 1 页</span>
+          <button type="button" id="page-next" class="secondary" disabled>下一页</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="record-dialog" class="record-dialog" aria-labelledby="dialog-title">
+    <form id="record-form" method="post" action="/api/transactions">
+      <header class="dialog-heading">
+        <h2 id="dialog-title">记一笔</h2>
+        <button type="button" class="secondary close-dialog" id="close-dialog" aria-label="关闭">×</button>
+      </header>
+      <fieldset class="kind-options">
+        <legend>类型</legend>
+        <label><input type="radio" name="kind" value="expense" checked>支出</label>
+        <label><input type="radio" name="kind" value="income">收入</label>
+      </fieldset>
+      <label for="record-amount">金额（元）</label>
+      <input id="record-amount" name="amount" type="text" inputmode="decimal"
+             pattern="[0-9]{1,10}(\.[0-9]{1,2})?" maxlength="13" placeholder="例如 18.50" required>
+      <label for="record-category">分类</label>
+      <select id="record-category" name="category" required></select>
+      <label for="record-date">日期</label>
+      <input id="record-date" name="date" type="date" min="1000-01-01" max="9999-12-31" required>
+      <label for="record-note">备注（选填）</label>
+      <textarea id="record-note" name="note" rows="2" maxlength="255"></textarea>
+      <p id="form-status" class="ledger-status" role="alert" hidden></p>
+      <footer class="dialog-actions">
+        <button id="save-record" type="submit">保存</button>
+        <button id="cancel-record" type="button" class="secondary">取消</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

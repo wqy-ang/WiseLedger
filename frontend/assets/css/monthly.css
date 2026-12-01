@@ -1,0 +1,234 @@
+.monthly-main {
+  width: min(100%, 92rem);
+}
+
+.heading-controls, .panel-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.25rem;
+}
+
+.panel-heading {
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.month-control, .chart-selector {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-weight: 650;
+}
+
+.month-control input, .chart-selector select, .budget-dialog input {
+  min-height: 2.55rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #aebfc7;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.action-button {
+  display: inline-block;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.6rem;
+  background: var(--teal);
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.inline-action {
+  color: var(--teal);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.inline-action:hover {
+  text-decoration: underline;
+}
+
+body:not([data-page="overview"]) .only-overview,
+body:not([data-page="budget"]) .only-budget,
+body:not([data-page="statistics"]) .only-statistics,
+body[data-page="statistics"] .except-statistics,
+body[data-page="budget"] .except-budget {
+  display: none;
+}
+
+.metric-grid, .report-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.metric-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1rem;
+}
+
+.report-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 1rem;
+}
+
+body[data-page="overview"] .category-panel {
+  order: -1;
+}
+
+body[data-page="budget"] .report-grid,
+body[data-page="statistics"] .report-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.metric, .report-panel {
+  min-width: 0;
+  padding: clamp(0.95rem, 2.2vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: #fff;
+}
+
+.metric span, dt, .quiet, .chart-summary {
+  color: var(--muted);
+}
+
+.metric strong, .budget-metrics dd {
+  display: block;
+  margin: 0.3rem 0 0;
+  color: var(--teal);
+  font-size: clamp(1.15rem, 3vw, 2.15rem);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 0 0 1rem;
+}
+
+.budget-metrics dd {
+  font-size: clamp(0.95rem, 2vw, 1.55rem);
+}
+
+.budget-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.8rem 0;
+  font-weight: 700;
+}
+
+progress {
+  width: 100%;
+  height: 0.85rem;
+  appearance: none;
+  border: 0;
+  border-radius: 1rem;
+  background: #e2ecef;
+  overflow: hidden;
+}
+
+progress::-webkit-progress-bar { background: #e2ecef; }
+progress::-webkit-progress-value { background: #07847a; }
+progress::-moz-progress-bar { background: #07847a; }
+
+.budget-notice, .report-message {
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.55rem;
+  background: #e8f3ef;
+  color: #1f5d52;
+  overflow-wrap: anywhere;
+}
+
+.budget-notice[data-state="warning"] {
+  background: #fff2d8;
+  color: #754605;
+}
+
+.budget-notice[data-state="reached"], .budget-notice[data-state="exceeded"], .report-message[data-state="error"] {
+  background: #fcebed;
+  color: #87323a;
+}
+
+.report-message {
+  margin-bottom: 1rem;
+}
+
+.chart-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+  margin-bottom: 0.85rem;
+}
+
+.chart li {
+  display: grid;
+  gap: 0.38rem;
+  padding: 0.67rem 0;
+}
+
+.chart-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.chart-row small {
+  color: var(--muted);
+}
+
+.chart progress {
+  height: 0.55rem;
+}
+
+.recent-scroll { overflow-x: auto; }
+
+.recent-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.recent-scroll th, .recent-scroll td {
+  padding: 0.7rem;
+  border-bottom: 1px solid #e8eff1;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.recent-scroll thead { background: #e8f0f2; }
+.recent-scroll .recent-note { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 6rem; }
+.recent-scroll .recent-amount { text-align: right; font-variant-numeric: tabular-nums; }
+.recent-amount.income { color: var(--teal); font-weight: 700; }
+
+.budget-dialog {
+  width: min(calc(100% - 2rem), 28rem);
+  padding: 1.45rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  color: inherit;
+}
+
+.budget-dialog::backdrop { background: #10233259; }
+.budget-dialog form { display: grid; gap: 0.65rem; }
+.dialog-actions { display: flex; gap: 0.65rem; margin-top: 0.45rem; }
+.dialog-actions button { flex: 1; }
+.button-secondary { border-color: #ccdce1; background: #edf4f5; color: #264857; }
+
+@media (max-width: 850px) {
+  .report-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 500px) {
+  .metric-grid { gap: 0.5rem; }
+  .metric { padding: 0.65rem; font-size: 0.84rem; }
+  .metric strong { font-size: 1rem; }
+}

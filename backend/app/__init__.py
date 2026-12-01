@@ -1,0 +1,1 @@
+"""WiseLedger FastAPI application package."""
