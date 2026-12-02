@@ -77,7 +77,6 @@ if (location.protocol === "file:") {
   openLocal.hidden = false;
   showUnavailable("你正在打开本地文件。请启动 FastAPI 后，通过本地网站查看数据库分类。");
 } else {
-  document.querySelector("#docs-link").href = "/docs";
   reload.addEventListener("click", loadCategories);
   loadCategories();
 }

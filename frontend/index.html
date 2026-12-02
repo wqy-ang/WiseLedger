@@ -9,17 +9,12 @@
   <link rel="stylesheet" href="./assets/css/monthly.css">
   <script src="./assets/js/account.js" defer></script>
   <script src="./assets/js/monthly.js" defer></script>
+  <script src="./assets/js/navigation.js" defer></script>
 </head>
 <body data-page="overview">
   <aside class="sidebar">
     <a class="brand" href="/" aria-label="智账首页">智账</a>
-    <nav aria-label="主导航">
-      <a href="/" data-nav="overview">收支总览</a>
-      <a href="/transactions">收支明细</a>
-      <a href="/budgets" data-nav="budget">预算管理</a>
-      <a href="/statistics" data-nav="statistics">统计分析</a>
-      <a href="/categories">记账分类</a>
-    </nav>
+    <nav aria-label="主导航" data-user-menu="/"></nav>
     <div class="account-nav" id="account-nav" hidden>
       <div id="guest-links"><a id="login-link" href="/login">登录</a><a id="register-link" href="/register">注册</a></div>
       <div id="signed-in" hidden>

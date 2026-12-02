@@ -65,7 +65,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-在浏览器打开 [智账首页](http://127.0.0.1:8000/)。选择注册，登录后即可开始记账。接口调试页位于 [FastAPI /docs](http://127.0.0.1:8000/docs)。服务窗口中的 `Ctrl+C` 可以停止服务，修改 `.env` 后需要重启。
+在浏览器打开 [智账首页](http://127.0.0.1:8000/)。选择注册，登录后即可开始记账。服务窗口中的 `Ctrl+C` 可以停止服务，修改 `.env` 后需要重启。
 
 ### 5. 初始化本机管理员（可选）
 
@@ -75,7 +75,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 .\.venv\Scripts\python.exe -m scripts.create_admin
 ```
 
-固定管理员用户名为 `GPWWY666`，各安装自行设置密码。管理员和普通用户使用同一个登录页。管理员可查看注册用户并确认注销，注销会删除该用户的账号、收支和预算记录。
+固定管理员用户名为 `GPWWY666`，各安装自行设置密码。管理员和普通用户使用同一个登录页。管理员可查看注册用户并确认注销，注销会删除该用户的账号、收支和预算记录。管理员登录后，可从后台侧栏打开 [接口文档](http://127.0.0.1:8000/docs)。
 
 ## 快速验收
 

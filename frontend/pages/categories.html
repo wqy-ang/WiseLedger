@@ -8,16 +8,12 @@
   <link rel="stylesheet" href="../assets/css/auth.css">
   <script src="../assets/js/demo.js" defer></script>
   <script src="../assets/js/account.js" defer></script>
+  <script src="../assets/js/navigation.js" defer></script>
 </head>
 <body>
   <aside class="sidebar">
     <a class="brand" href="/" id="home-link">智账</a>
-    <nav aria-label="主导航">
-      <a href="/">收支总览</a>
-      <a class="nav-current" href="#categories" aria-current="page">记账分类</a>
-      <a href="/transactions">收支明细</a>
-      <a href="http://127.0.0.1:8000/docs" id="docs-link">接口文档 <span aria-hidden="true">↗</span></a>
-    </nav>
+    <nav aria-label="主导航" data-user-menu="/categories"></nav>
     <div class="account-nav" id="account-nav" hidden>
       <div id="guest-links">
         <a href="/login">登录</a>

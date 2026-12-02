@@ -9,17 +9,12 @@
   <link rel="stylesheet" href="/assets/css/transactions.css">
   <script src="/assets/js/account.js" defer></script>
   <script src="/assets/js/transactions.js" defer></script>
+  <script src="/assets/js/navigation.js" defer></script>
 </head>
 <body>
   <aside class="sidebar">
     <a class="brand" href="/" aria-label="智账首页">智账</a>
-    <nav aria-label="主导航">
-      <a href="/">收支总览</a>
-      <a class="nav-current" href="/transactions" aria-current="page">收支明细</a>
-      <a href="/budgets">预算管理</a>
-      <a href="/statistics">统计分析</a>
-      <a href="/docs">接口文档 <span aria-hidden="true">↗</span></a>
-    </nav>
+    <nav aria-label="主导航" data-user-menu="/transactions"></nav>
     <div class="account-nav" id="account-nav" hidden>
       <div id="guest-links">
         <a href="/login?next=%2Ftransactions">登录</a>

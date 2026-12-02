@@ -238,9 +238,6 @@
   document.body.dataset.page = mode;
   document.title = titles[mode] + " · 智账";
   byId("page-title").textContent = titles[mode];
-  const current = document.querySelector(`[data-nav="${mode}"]`);
-  current.classList.add("nav-current");
-  current.setAttribute("aria-current", "page");
 
   if (location.protocol === "file:") {
     showMessage("请通过 FastAPI 本地地址访问智账。", "", "http://127.0.0.1:8000/");
