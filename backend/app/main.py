@@ -15,6 +15,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .config import ConfigurationError, load_cors_origins
 from .routers.admin import router as admin_router
+from .routers.archives import router as archives_router
 from .routers.auth import OptionalAccount, require_admin, router as auth_router
 from .routers.categories import router as categories_router
 from .routers.monthly import router as monthly_router
@@ -31,6 +32,7 @@ app.add_middleware(
 )
 app.include_router(auth_router)
 app.include_router(admin_router)
+app.include_router(archives_router)
 app.include_router(categories_router)
 app.include_router(transactions_router)
 app.include_router(monthly_router)

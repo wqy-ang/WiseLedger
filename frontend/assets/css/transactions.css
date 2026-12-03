@@ -44,6 +44,42 @@
   color: #264857;
 }
 
+.archive-panel {
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+}
+
+.archive-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+}
+
+.archive-controls label {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.archive-controls select {
+  min-height: 2.45rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #adbec6;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+#archive-feedback {
+  margin-bottom: 0;
+}
+
+.archived-record {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .ledger-status {
   margin: 0.85rem 0;
   color: var(--muted);
@@ -51,6 +87,25 @@
 
 .ledger-status[data-state="error"], #form-status {
   color: #922e31;
+}
+
+.excel-tools {
+  margin-top: 0.85rem;
+}
+
+.excel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.excel-hint, .excel-status {
+  margin: 0.55rem 0 0;
+  font-size: 0.88rem;
+}
+
+.excel-hint {
+  color: var(--muted);
 }
 
 .ledger-panel {
@@ -87,6 +142,27 @@ th, td:not(.note-cell, .table-message) {
   max-width: 21rem;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.record-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+
+.record-tag {
+  max-width: 100%;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.4rem;
+  background: #e4f2ee;
+  color: #205753;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+#record-tags-help {
+  color: var(--muted);
 }
 
 td.table-message {

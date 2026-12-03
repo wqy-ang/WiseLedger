@@ -43,7 +43,7 @@ def get_optional_account(token: SessionToken) -> AccountResponse | None:
         return None
     with get_session_factory()() as db:
         user = db.get(User, user_id)
-        if user is None:
+        if user is None or user.is_deleted:
             sessions.revoke(token)
             return None
         return account_response(user)
@@ -78,6 +78,14 @@ def require_admin(account: SignedInAccount) -> None:
 
 
 CurrentUserId = Annotated[int, Depends(get_current_user_id)]
+
+
+def lock_active_user(db: Session, user_id: int) -> None:
+    active_user_id = db.scalar(select(User.id).where(
+        User.id == user_id, User.is_deleted.is_(False),
+    ).with_for_update())
+    if active_user_id is None:
+        raise HTTPException(status_code=401, detail="请先登录。")
 
 
 def clear_cookie(response: Response, request: Request, path: str) -> None:
@@ -117,7 +125,9 @@ def register(payload: RegisterRequest, db: DbSession, response: Response) -> Acc
 
 @router.post("/login", response_model=AccountResponse, dependencies=[Depends(require_same_origin)])
 def login(payload: LoginRequest, request: Request, db: DbSession, response: Response) -> AccountResponse:
-    user = db.scalar(select(User).where(User.username == payload.username))
+    user = db.scalar(
+        select(User).where(User.username == payload.username, User.is_deleted.is_(False)).with_for_update()
+    )
     stored_hash = user.password_hash if user is not None else None
     valid = verify_password(payload.password.get_secret_value(), stored_hash)
     if user is None or not valid:

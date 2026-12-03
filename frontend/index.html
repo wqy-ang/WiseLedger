@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>收支总览 · 智账</title>
-  <link rel="stylesheet" href="./assets/css/demo.css">
+  <link rel="stylesheet" href="./assets/css/demo.css?v=c70bc89b">
   <link rel="stylesheet" href="./assets/css/auth.css">
-  <link rel="stylesheet" href="./assets/css/monthly.css">
+  <link rel="stylesheet" href="./assets/css/monthly.css?v=trend-zoom">
   <script src="./assets/js/account.js" defer></script>
-  <script src="./assets/js/monthly.js" defer></script>
+  <script src="./assets/js/monthly.js?v=trend-zoom" defer></script>
   <script src="./assets/js/navigation.js" defer></script>
 </head>
 <body data-page="overview">
   <aside class="sidebar">
-    <a class="brand" href="/" aria-label="智账首页">智账</a>
+    <a class="brand" href="/" aria-label="WiseLedger首页">WiseLedger</a>
     <nav aria-label="主导航" data-user-menu="/"></nav>
     <div class="account-nav" id="account-nav" hidden>
       <div id="guest-links"><a id="login-link" href="/login">登录</a><a id="register-link" href="/register">注册</a></div>
@@ -28,8 +28,17 @@
     <header class="page-heading">
       <div class="heading-controls">
         <h1 id="page-title">收支总览</h1>
-        <label for="report-month" class="month-control">月份
+        <label for="report-period" class="month-control only-statistics">报表
+          <select id="report-period">
+            <option value="monthly">月度</option>
+            <option value="annual">年度</option>
+          </select>
+        </label>
+        <label for="report-month" class="month-control" id="report-month-control">月份
           <input id="report-month" type="month" min="1000-01" max="9999-12">
+        </label>
+        <label for="report-year" class="month-control only-statistics" id="report-year-control" hidden>年份
+          <input id="report-year" type="number" min="1000" max="9999" step="1" inputmode="numeric">
         </label>
       </div>
       <a class="action-button only-overview" href="/transactions?add=1" id="quick-add">＋ 记一笔</a>
@@ -38,11 +47,43 @@
     <a id="report-cta" href="http://127.0.0.1:8000/" hidden>打开本地网站</a>
 
     <div id="report-content" hidden>
-      <div class="metric-grid except-budget" aria-label="月度收支汇总">
-        <div class="metric"><span>本月收入</span><strong id="month-income">—</strong></div>
-        <div class="metric"><span>本月支出</span><strong id="month-expense">—</strong></div>
-        <div class="metric"><span>本月结余</span><strong id="month-balance">—</strong></div>
+      <div class="metric-grid except-budget" aria-label="收支汇总">
+        <div class="metric"><span id="income-label">本月收入</span><strong id="month-income">—</strong></div>
+        <div class="metric"><span id="expense-label">本月支出</span><strong id="month-expense">—</strong></div>
+        <div class="metric"><span id="balance-label">本月结余</span><strong id="month-balance">—</strong></div>
       </div>
+
+      <section class="report-panel trend-panel only-statistics" aria-labelledby="trend-title">
+        <div class="panel-heading">
+          <h2 id="trend-title">收支趋势</h2>
+          <div class="trend-controls">
+            <div class="trend-legend">
+              <span><i class="trend-income" aria-hidden="true"></i>收入</span>
+              <span><i class="trend-expense" aria-hidden="true"></i>支出</span>
+            </div>
+            <div class="trend-zoom" id="trend-zoom-controls" role="group" aria-label="缩放金额轴">
+              <button type="button" id="trend-zoom-out" class="button-secondary" aria-label="缩小金额轴" disabled>−</button>
+              <button type="button" id="trend-zoom-in" class="button-secondary" aria-label="放大金额轴" disabled>＋</button>
+              <button type="button" id="trend-reset" class="button-secondary" disabled>重置缩放</button>
+            </div>
+          </div>
+        </div>
+        <p class="quiet" id="trend-empty" hidden>所选期间暂无收支记录。</p>
+        <div id="trend-plot">
+          <p class="quiet trend-zoom-hint">在图上滚动可缩放金额轴。<span id="trend-clipped" hidden>部分峰值超出显示范围。</span></p>
+          <canvas id="trend-chart" role="img" aria-label="收支趋势折线图，完整数据见下方趋势明细"></canvas>
+          <p id="trend-point" class="trend-point" aria-live="polite"></p>
+        </div>
+        <details class="trend-details" id="trend-details">
+          <summary>查看趋势明细</summary>
+          <div class="recent-scroll" tabindex="0" aria-label="趋势数据表">
+            <table>
+              <thead><tr><th scope="col" id="trend-period-heading">日期</th><th scope="col">收入</th><th scope="col">支出</th></tr></thead>
+              <tbody id="trend-rows"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
 
       <div class="report-grid">
         <section class="report-panel budget-panel except-statistics" aria-labelledby="budget-heading">
@@ -78,7 +119,10 @@
             <span id="chart-total"></span>
             <span id="chart-record-count"></span>
           </p>
-          <ul class="chart" id="category-chart"></ul>
+          <div id="category-composition" class="category-composition">
+            <div id="category-pie" class="category-pie only-statistics" role="img" aria-label="分类占比饼图" hidden></div>
+            <ul class="chart" id="category-chart"></ul>
+          </div>
           <p class="quiet" id="chart-empty" hidden></p>
         </section>
       </div>

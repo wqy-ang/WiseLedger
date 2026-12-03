@@ -22,7 +22,7 @@
   font-weight: 650;
 }
 
-.month-control input, .chart-selector select, .budget-dialog input {
+.month-control input, .month-control select, .chart-selector select, .budget-dialog input {
   min-height: 2.55rem;
   padding: 0.45rem 0.65rem;
   border: 1px solid #aebfc7;
@@ -30,6 +30,10 @@
   background: #fff;
   color: inherit;
   font: inherit;
+}
+
+#report-year {
+  width: 6.5rem;
 }
 
 .action-button {
@@ -190,6 +194,101 @@ progress::-moz-progress-bar { background: #07847a; }
   height: 0.55rem;
 }
 
+.trend-panel {
+  margin-bottom: 1rem;
+}
+
+.trend-controls, .trend-zoom {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.trend-controls {
+  gap: 0.55rem 1rem;
+}
+
+.trend-zoom button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.trend-zoom-hint {
+  margin-bottom: 0.45rem;
+  font-size: 0.85rem;
+}
+
+.trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  color: var(--muted);
+}
+
+.trend-legend i, .category-swatch {
+  display: inline-block;
+  width: 0.78rem;
+  height: 0.78rem;
+  flex: 0 0 auto;
+  margin-inline-end: 0.35rem;
+  border-radius: 50%;
+}
+
+.trend-income { background: #087565; }
+.trend-expense { background: #b45128; }
+
+#trend-chart {
+  display: block;
+  width: 100%;
+  height: clamp(13rem, 30vw, 18rem);
+}
+
+.trend-point {
+  min-height: 2.05rem;
+  padding: 0.35rem 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.trend-details {
+  margin-top: 0.55rem;
+}
+
+.trend-details summary {
+  cursor: pointer;
+  width: fit-content;
+  color: var(--teal);
+  font-weight: 650;
+}
+
+.trend-details table {
+  margin-top: 0.6rem;
+}
+
+.category-composition.has-pie {
+  display: grid;
+  grid-template-columns: minmax(8rem, 15rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3.5vw, 2.5rem);
+}
+
+.category-pie {
+  width: min(100%, 15rem);
+  aspect-ratio: 1;
+  justify-self: center;
+  border-radius: 50%;
+}
+
+.chart-row strong:has(.category-swatch) {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
 .recent-scroll { overflow-x: auto; }
 
 .recent-scroll table {
@@ -231,4 +330,6 @@ progress::-moz-progress-bar { background: #07847a; }
   .metric-grid { gap: 0.5rem; }
   .metric { padding: 0.65rem; font-size: 0.84rem; }
   .metric strong { font-size: 1rem; }
+  .category-composition.has-pie { grid-template-columns: minmax(0, 1fr); }
+  .category-pie { width: min(80%, 11rem); }
 }

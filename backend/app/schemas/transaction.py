@@ -7,6 +7,10 @@ from pydantic import AfterValidator, BaseModel, Field, StringConstraints, field_
 TransactionKind = Literal["income", "expense"]
 MAX_ID = 2**64 - 1
 PositiveId = Annotated[int, Field(gt=0, le=MAX_ID)]
+MAX_TAGS = 10
+TagText = Annotated[str, StringConstraints(
+    strip_whitespace=True, min_length=1, max_length=20, pattern=r"^[^,，\r\n]+$",
+)]
 
 
 def validate_positive_amount(value: str) -> str:
@@ -28,6 +32,12 @@ class TransactionWrite(BaseModel):
     amount: PositiveAmount
     occurred_on: date
     note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)] | None = None
+    tags: list[TagText] = Field(default_factory=list, max_length=MAX_TAGS)
+
+    @field_validator("tags")
+    @classmethod
+    def remove_duplicate_tags(cls, tags: list[str]) -> list[str]:
+        return list(dict.fromkeys(tags))
 
     @field_validator("occurred_on", mode="before")
     @classmethod
@@ -52,6 +62,7 @@ class TransactionResponse(BaseModel):
     amount: Decimal
     occurred_on: date
     note: str | None
+    tags: list[str]
 
 
 class TransactionPage(BaseModel):

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(50) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
+    is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_username (username)
@@ -19,9 +20,13 @@ CREATE TABLE IF NOT EXISTS categories (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(50) NOT NULL,
     kind ENUM('income', 'expense') NOT NULL,
+    user_id BIGINT UNSIGNED NULL,
+    owner_key BIGINT UNSIGNED GENERATED ALWAYS AS (COALESCE(user_id, 0)) STORED,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_categories_kind_name (kind, name),
-    UNIQUE KEY uq_categories_id_kind (id, kind)
+    UNIQUE KEY uq_categories_owner_kind_name (owner_key, kind, name),
+    UNIQUE KEY uq_categories_id_kind (id, kind),
+    KEY ix_categories_user (user_id),
+    CONSTRAINT fk_categories_user FOREIGN KEY (user_id) REFERENCES users (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE IF NOT EXISTS transactions (
@@ -32,6 +37,8 @@ CREATE TABLE IF NOT EXISTS transactions (
     amount DECIMAL(12, 2) NOT NULL,
     occurred_on DATE NOT NULL,
     note VARCHAR(255) NULL,
+    tags JSON NOT NULL DEFAULT (JSON_ARRAY()),
+    is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -59,6 +66,15 @@ CREATE TABLE IF NOT EXISTS budgets (
     CONSTRAINT chk_budgets_alert_percent CHECK (alert_percent BETWEEN 0 AND 100)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE IF NOT EXISTS ledger_archives (
+    user_id BIGINT UNSIGNED NOT NULL,
+    ledger_month DATE NOT NULL,
+    archived_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, ledger_month),
+    CONSTRAINT fk_ledger_archives_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT chk_ledger_archives_month_start CHECK (EXTRACT(DAY FROM ledger_month) = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 INSERT INTO categories (name, kind) VALUES
     ('生活费', 'income'),
     ('兼职', 'income'),
@@ -76,6 +92,6 @@ ON DUPLICATE KEY UPDATE name = categories.name;
 SELECT DATABASE() AS active_database, VERSION() AS mysql_version;
 SELECT TABLE_NAME, ENGINE FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_SCHEMA = DATABASE()
-  AND TABLE_NAME IN ('users', 'categories', 'transactions', 'budgets')
+  AND TABLE_NAME IN ('users', 'categories', 'transactions', 'budgets', 'ledger_archives')
 ORDER BY TABLE_NAME;
-SELECT kind, COUNT(*) AS category_count FROM categories GROUP BY kind ORDER BY kind;
+SELECT kind, COUNT(*) AS category_count FROM categories WHERE user_id IS NULL GROUP BY kind ORDER BY kind;

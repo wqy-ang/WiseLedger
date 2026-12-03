@@ -1,0 +1,65 @@
+.category-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.category-secondary {
+  background: #edf4f5;
+  border-color: #ccdce1;
+  color: #264857;
+}
+
+.category-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.category-row > span {
+  min-width: 0;
+}
+
+.category-row .category-actions button {
+  min-height: 2rem;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.category-delete, #category-form-error {
+  color: #96363b;
+}
+
+.category-dialog {
+  width: min(25rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  color: inherit;
+}
+
+.category-dialog::backdrop {
+  background: #10233259;
+}
+
+.category-dialog form, .category-dialog label {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.category-dialog form {
+  gap: 0.9rem;
+}
+
+.category-dialog input, .category-dialog select {
+  min-height: 2.65rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #adbec6;
+  border-radius: 0.5rem;
+  color: inherit;
+  font: inherit;
+}

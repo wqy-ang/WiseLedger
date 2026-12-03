@@ -59,15 +59,22 @@
   white-space: normal;
 }
 
-.cancel-user {
+.admin-actions button {
   min-height: 2rem;
   padding: 0.25rem 0.55rem;
+}
+
+.admin-actions button + button {
+  margin-inline-start: 0.5rem;
+}
+
+.cancel-user, .purge-user {
   border-color: #e2bdc2;
   background: #fff;
   color: #96363b;
 }
 
-.cancel-user:hover {
+.cancel-user:hover, .purge-user:hover {
   background: #fcebed;
 }
 

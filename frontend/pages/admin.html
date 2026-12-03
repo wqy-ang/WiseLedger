@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>用户管理 · 智账</title>
-  <link rel="stylesheet" href="/assets/css/demo.css">
+  <link rel="stylesheet" href="/assets/css/demo.css?v=c70bc89b">
   <link rel="stylesheet" href="/assets/css/admin.css">
   <script src="/assets/js/admin.js" defer></script>
 </head>
 <body>
   <aside class="sidebar">
-    <a class="brand" href="/admin" aria-label="智账管理员后台">智账</a>
+    <a class="brand" href="/admin" aria-label="WiseLedger管理员后台">WiseLedger</a>
     <nav aria-label="管理员导航">
       <a class="nav-current" href="/admin" aria-current="page">用户管理</a>
       <a href="/docs">接口文档 <span aria-hidden="true">↗</span></a>
@@ -28,6 +28,10 @@
 
     <p id="admin-feedback" class="admin-feedback" role="status" hidden></p>
     <section class="admin-panel" aria-label="注册用户列表">
+      <div class="admin-pager" role="group" aria-label="筛选账号状态">
+        <button id="active-users" type="button" aria-pressed="true">正常用户</button>
+        <button id="deleted-users" type="button" class="button-muted" aria-pressed="false">已软删除</button>
+      </div>
       <div class="admin-table-scroll" tabindex="0" aria-label="用户表格，可横向滚动">
         <table>
           <thead><tr><th scope="col">用户 ID</th><th scope="col">用户名</th>
@@ -44,12 +48,12 @@
   </main>
 
   <dialog id="user-dialog" class="admin-dialog" aria-labelledby="cancel-title">
-    <h2 id="cancel-title">注销用户</h2>
+    <h2 id="cancel-title">软删除用户</h2>
     <p id="cancel-detail"></p>
     <p id="cancel-error" class="admin-feedback" role="alert" hidden></p>
     <div class="admin-dialog-actions">
       <button id="cancel-action" class="button-muted" type="button">取消</button>
-      <button id="confirm-action" class="button-danger" type="button">确认注销</button>
+      <button id="confirm-action" class="button-danger" type="button">确认软删除</button>
     </div>
   </dialog>
 </body>

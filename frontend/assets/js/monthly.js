@@ -6,6 +6,8 @@
   const mode = path === "/budgets" ? "budget" : path === "/statistics" ? "statistics" : "overview";
   const titles = { overview: "收支总览", budget: "预算管理", statistics: "统计分析" };
   const monthInput = byId("report-month");
+  const yearInput = byId("report-year");
+  const periodSelect = byId("report-period");
   const content = byId("report-content");
   const message = byId("report-message");
   const cta = byId("report-cta");
@@ -17,6 +19,15 @@
   const cancel = byId("cancel-budget");
   const kindSelect = byId("chart-kind");
   const monthPattern = /^[1-9][0-9]{3}-(0[1-9]|1[0-2])$/;
+  const yearPattern = /^[1-9][0-9]{3}$/;
+  const trendChart = byId("trend-chart");
+  const zoomOut = byId("trend-zoom-out");
+  const zoomIn = byId("trend-zoom-in");
+  const zoomReset = byId("trend-reset");
+  const trendColors = { income: "#087565", expense: "#b45128" };
+  const pieColors = ["#087565", "#d17a4e", "#4e73ab", "#8a5690", "#9b751c", "#288498", "#bd5580", "#688245"];
+  const axisNumber = new Intl.NumberFormat("zh-CN", { notation: "compact", maximumFractionDigits: 2 });
+  const axisCurrency = new Intl.NumberFormat("zh-CN", { style: "currency", currency: "CNY" });
   const budgetNotices = {
     unset: "本月还没有设置预算。",
     normal: "本月预算使用低于 80%。",
@@ -28,10 +39,17 @@
   let report = null;
   let editingMonth = null;
   let loadCount = 0;
+  let trendIndex = 0;
+  let trendBounds = null;
+  let trendZoom = 1;
 
   function localMonth() {
     const today = new Date();
     return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function isAnnual() {
+    return mode === "statistics" && periodSelect.value === "annual";
   }
 
   function currency(value) {
@@ -67,7 +85,8 @@
     byId("statistics-link").href = "/statistics" + query;
     byId("details-link").href = "/transactions" + query;
     byId("quick-add").href = "/transactions" + query + "&add=1";
-    const returnTo = mode === "overview" ? "/" : path + query;
+    const reportQuery = isAnnual() ? "?period=annual&year=" + encodeURIComponent(yearInput.value) : query;
+    const returnTo = mode === "overview" ? "/" : path + reportQuery;
     const next = "?next=" + encodeURIComponent(returnTo);
     byId("login-link").href = "/login" + next;
     byId("register-link").href = "/register" + next;
@@ -106,28 +125,175 @@
     byId("chart-record-count").textContent = `${groups.reduce((count, group) => count + group.count, 0)} 笔`;
     const empty = byId("chart-empty");
     empty.hidden = groups.length !== 0;
-    empty.textContent = `所选月份暂无${label}记录。`;
-    const items = groups.map((group) => {
-      const share = totalCents === 0n ? 0n : (decimalHundredths(group.amount) * 1000n / totalCents);
+    empty.textContent = `所选${isAnnual() ? "年份" : "月份"}暂无${label}记录。`;
+    const withPie = mode === "statistics" && groups.length > 0;
+    const pie = byId("category-pie");
+    pie.hidden = !withPie;
+    byId("category-composition").classList.toggle("has-pie", withPie);
+    const stops = [];
+    let cumulative = 0n;
+    const items = groups.map((group, index) => {
+      const groupCents = decimalHundredths(group.amount);
+      const share = groupCents * 1000n / totalCents;
       const item = document.createElement("li");
       const row = document.createElement("div");
       row.className = "chart-row";
       const name = document.createElement("strong");
-      name.textContent = group.name;
+      if (withPie) {
+        const color = pieColors[index % pieColors.length];
+        const start = Number(cumulative * 100000n / totalCents) / 1000;
+        cumulative += groupCents;
+        const end = Number(cumulative * 100000n / totalCents) / 1000;
+        stops.push(`${color} ${start}% ${end}%`);
+        const swatch = document.createElement("i");
+        swatch.className = "category-swatch";
+        swatch.style.backgroundColor = color;
+        swatch.setAttribute("aria-hidden", "true");
+        name.append(swatch, document.createTextNode(group.name));
+      } else {
+        name.textContent = group.name;
+      }
       const amount = document.createElement("span");
       const integerShare = share / 10n;
       const decimalShare = share % 10n;
-      const shareText = decimalShare ? `${integerShare}.${decimalShare}%` : `${integerShare}%`;
-      amount.textContent = `${currency(group.amount)} · ${shareText}`;
+      const shareText = share === 0n ? "<0.1%" : decimalShare
+        ? `${integerShare}.${decimalShare}%` : `${integerShare}%`;
+      amount.textContent = `${currency(group.amount)}（${shareText}）`;
       row.append(name, amount);
       const bar = document.createElement("progress");
       bar.max = 1000;
       bar.value = Number(share);
       bar.setAttribute("aria-label", `${group.name}占比 ${shareText}`);
-      item.append(row, bar);
+      item.append(row);
+      if (!withPie) item.append(bar);
       return item;
     });
+    if (withPie) {
+      pie.style.background = `conic-gradient(${stops.join(", ")})`;
+      pie.setAttribute("aria-label", `分类${label}饼图，共 ${groups.length} 个分类，详细金额见图例`);
+    }
     byId("category-chart").replaceChildren(...items);
+  }
+
+  function renderTrend() {
+    const points = report.trend;
+    const hasRecords = report.record_count > 0;
+    trendBounds = null;
+    trendZoom = 1;
+    byId("trend-plot").hidden = !hasRecords;
+    byId("trend-zoom-controls").hidden = !hasRecords;
+    byId("trend-details").hidden = !hasRecords;
+    byId("trend-empty").hidden = hasRecords;
+    byId("trend-title").textContent = isAnnual() ? "收支趋势（按月）" : "收支趋势（按日）";
+    byId("trend-period-heading").textContent = isAnnual() ? "月份" : "日期";
+    trendIndex = Math.max(0, points.findLastIndex(point => point.income !== "0.00" || point.expense !== "0.00"));
+    const rows = points.map(point => {
+      const row = document.createElement("tr");
+      for (const text of [point.period, currency(point.income), currency(point.expense)]) {
+        row.insertCell().textContent = text;
+      }
+      return row;
+    });
+    byId("trend-rows").replaceChildren(...rows);
+    if (hasRecords) drawTrend();
+  }
+
+  function drawTrend() {
+    const points = report?.trend;
+    const width = trendChart.clientWidth;
+    const height = trendChart.clientHeight;
+    if (!points || !width || !height) return;
+    const ctx = trendChart.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (trendChart.width !== pixelWidth) trendChart.width = pixelWidth;
+    if (trendChart.height !== pixelHeight) trendChart.height = pixelHeight;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = "12px system-ui, sans-serif";
+    const series = Object.keys(trendColors).map(kind => ({
+      kind, values: points.map(point => Number(decimalHundredths(point[kind]))),
+    }));
+    const max = Math.max(1, ...series.flatMap(({ values }) => values));
+    const power = 10 ** Math.floor(Math.log10(max / 4));
+    const fullStep = Math.max(1, [1, 2, 5, 10].find(n => n * power >= max / 4) * power);
+    const step = Math.max(1, Math.ceil(fullStep / trendZoom));
+    const ceiling = step * 4;
+    const top = 14;
+    const bottom = height - 28;
+    const right = width - 16;
+    const axisLabels = Array.from({ length: 5 }, (_, tick) => "¥" + axisNumber.format(tick * step / 100));
+    const left = Math.ceil(Math.max(...axisLabels.map(label => ctx.measureText(label).width))) + 12;
+    const spacing = (right - left) / (points.length - 1);
+    trendBounds = { left, spacing, fullStep };
+    zoomOut.disabled = zoomReset.disabled = trendZoom === 1;
+    zoomIn.disabled = trendZoom >= fullStep;
+    byId("trend-clipped").hidden = max <= ceiling;
+    trendChart.setAttribute("aria-label",
+      `收支趋势折线图，金额轴从 ¥0 到 ${axisCurrency.format(ceiling / 100)}，完整数据见下方趋势明细`);
+    const x = (index) => left + spacing * index;
+    const y = (value) => bottom - (value / ceiling) * (bottom - top);
+
+    ctx.fillStyle = "#4a6170";
+    ctx.strokeStyle = "#dae6ea";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "right";
+    for (let tick = 0; tick < axisLabels.length; tick++) {
+      const value = tick * step;
+      const line = y(value);
+      ctx.beginPath();
+      ctx.moveTo(left, line);
+      ctx.lineTo(right, line);
+      ctx.stroke();
+      ctx.fillText(axisLabels[tick], left - 7, line);
+    }
+    ctx.textAlign = "center";
+    const unit = isAnnual() ? "月" : "日";
+    const last = points.length - 1;
+    const labelWidth = ctx.measureText(points.length + unit).width + 8;
+    const stride = Math.max(1, Math.ceil(labelWidth / spacing));
+    for (let index = 0; index <= last - stride; index += stride) {
+      ctx.fillText((index + 1) + unit, x(index), bottom + 16);
+    }
+    ctx.fillText(points.length + unit, x(last), bottom + 16);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left - 4, top, right - left + 8, bottom - top + 4);
+    ctx.clip();
+    ctx.strokeStyle = "#a8bec8";
+    ctx.beginPath();
+    ctx.moveTo(x(trendIndex), top);
+    ctx.lineTo(x(trendIndex), bottom);
+    ctx.stroke();
+    for (const { kind, values } of series) {
+      ctx.strokeStyle = ctx.fillStyle = trendColors[kind];
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(x(0), y(values[0]));
+      for (let index = 1; index < values.length; index++) ctx.lineTo(x(index), y(values[index]));
+      ctx.stroke();
+      if (values[trendIndex] <= ceiling) {
+        ctx.beginPath();
+        ctx.arc(x(trendIndex), y(values[trendIndex]), 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+    const point = points[trendIndex];
+    const readout = `${point.period}　收入 ${currency(point.income)}　支出 ${currency(point.expense)}`;
+    if (byId("trend-point").textContent !== readout) byId("trend-point").textContent = readout;
+  }
+
+  function setTrendZoom(zoom) {
+    if (!trendBounds || content.hidden) return false;
+    const next = Math.min(trendBounds.fullStep, Math.max(1, zoom));
+    if (next === trendZoom) return false;
+    trendZoom = next;
+    drawTrend();
+    return true;
   }
 
   function renderRecent(records) {
@@ -167,27 +333,38 @@
   async function loadReport(success = "") {
     const requestNumber = ++loadCount;
     const month = monthInput.value;
-    if (!monthPattern.test(month)) {
+    const annual = isAnnual();
+    const selection = annual ? yearInput.value : month;
+    if (!(annual ? yearPattern : monthPattern).test(selection)) {
       report = null;
       content.hidden = true;
-      showMessage("请选择有效月份。", "error");
+      showMessage(annual ? "请输入 1000 至 9999 之间的年份。" : "请选择有效月份。", "error");
       return;
     }
     const loginLink = changeLinks(month);
-    showMessage("正在读取月度数据…");
+    showMessage(annual ? "正在读取年度数据…" : "正在读取月度数据…");
     content.hidden = true;
 
     try {
-      const data = await request("/api/statistics/" + month);
+      const url = mode === "statistics"
+        ? `/api/reports/${annual ? "annual" : "monthly"}/${selection}`
+        : "/api/statistics/" + month;
+      const data = await request(url);
       if (requestNumber !== loadCount) return;
       report = data;
       byId("month-income").textContent = currency(data.income);
       byId("month-expense").textContent = currency(data.expense);
       byId("month-balance").textContent = currency(data.balance);
-      renderBudget(data.budget);
+      byId("income-label").textContent = annual ? "全年收入" : "本月收入";
+      byId("expense-label").textContent = annual ? "全年支出" : "本月支出";
+      byId("balance-label").textContent = annual ? "全年结余" : "本月结余";
       renderChart();
-      renderRecent(data.recent);
+      if (mode !== "statistics") {
+        renderBudget(data.budget);
+        renderRecent(data.recent);
+      }
       content.hidden = false;
+      if (mode === "statistics") renderTrend();
       showMessage(success);
     } catch (error) {
       if (requestNumber !== loadCount) return;
@@ -243,15 +420,65 @@
     showMessage("请通过 FastAPI 本地地址访问智账。", "", "http://127.0.0.1:8000/");
     return;
   }
-  const requestedMonth = new URLSearchParams(location.search).get("month") || "";
+  const query = new URLSearchParams(location.search);
+  const requestedMonth = query.get("month") || "";
   monthInput.value = monthPattern.test(requestedMonth) ? requestedMonth : localMonth();
-  monthInput.addEventListener("change", () => {
+  const requestedYear = query.get("year") || "";
+  yearInput.value = yearPattern.test(requestedYear) ? requestedYear : monthInput.value.slice(0, 4);
+  periodSelect.value = query.get("period") === "annual" ? "annual" : "monthly";
+
+  function updatePeriodControls() {
+    byId("report-month-control").hidden = isAnnual();
+    byId("report-year-control").hidden = !isAnnual();
+  }
+
+  function changePeriod() {
+    updatePeriodControls();
     const url = new URL(location.href);
-    if (monthPattern.test(monthInput.value)) url.searchParams.set("month", monthInput.value);
-    else url.searchParams.delete("month");
+    if (isAnnual()) {
+      url.searchParams.delete("month");
+      url.searchParams.set("period", "annual");
+      if (yearPattern.test(yearInput.value)) url.searchParams.set("year", yearInput.value);
+      else url.searchParams.delete("year");
+    } else {
+      url.searchParams.delete("period");
+      url.searchParams.delete("year");
+      if (monthPattern.test(monthInput.value)) url.searchParams.set("month", monthInput.value);
+      else url.searchParams.delete("month");
+    }
     history.replaceState(null, "", url);
     loadReport();
+  }
+
+  monthInput.addEventListener("change", () => {
+    if (mode === "statistics" && monthPattern.test(monthInput.value)) yearInput.value = monthInput.value.slice(0, 4);
+    changePeriod();
   });
+  periodSelect.addEventListener("change", changePeriod);
+  yearInput.addEventListener("change", changePeriod);
   kindSelect.addEventListener("change", renderChart);
+  if (mode === "statistics") {
+    new ResizeObserver(drawTrend).observe(trendChart);
+    const zoomFactor = 1.5;
+    zoomOut.addEventListener("click", () => setTrendZoom(trendZoom / zoomFactor));
+    zoomIn.addEventListener("click", () => setTrendZoom(trendZoom * zoomFactor));
+    zoomReset.addEventListener("click", () => setTrendZoom(1));
+    trendChart.addEventListener("wheel", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || !event.deltaY) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? trendChart.clientHeight : 1;
+      const delta = Math.max(-200, Math.min(200, event.deltaY * unit));
+      if (setTrendZoom(trendZoom * Math.exp(-delta * 0.004)) && event.cancelable) event.preventDefault();
+    }, { passive: false });
+    trendChart.addEventListener("pointermove", (event) => {
+      if (!report || !trendBounds) return;
+      const index = Math.round((event.offsetX - trendBounds.left) / trendBounds.spacing);
+      const next = Math.max(0, Math.min(report.trend.length - 1, index));
+      if (next !== trendIndex) {
+        trendIndex = next;
+        drawTrend();
+      }
+    });
+  }
+  updatePeriodControls();
   loadReport();
 })();

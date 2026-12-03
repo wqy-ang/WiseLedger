@@ -10,18 +10,19 @@
 cmd.exe /d /c 'mysql --protocol=TCP --host=127.0.0.1 --port=3306 --user=root --password --default-character-set=utf8mb4 < init.sql'
 ```
 
-全新数据库导入后应看到库名 `wiseledger`、四张 InnoDB 表，以及 4 个收入分类、6 个支出分类。脚本可重复执行，保留已有数据并补齐缺少的默认分类。已有同名表的结构应与本脚本一致，后续结构变动通过单独迁移处理。
+全新数据库导入后应看到库名 `wiseledger`、五张 InnoDB 表，以及 4 个收入分类、6 个支出分类。脚本可重复执行，保留已有数据并补齐缺少的默认分类。已有同名表的结构应与本脚本一致，后续结构变动通过单独迁移处理。
 
 ## 数据表
 
 | 表 | 用途与约束 |
 |---|---|
-| `users` | 用户账号。用户名唯一，`password_hash` 保存后端生成的密码哈希，`role` 标识普通用户或管理员。 |
-| `categories` | 全站共用的预置分类。收入和支出分别使用 `income`、`expense`，同一类型下的分类名唯一。 |
-| `transactions` | 每笔收支归属一个用户和一个分类。外键要求收支类型与分类一致。金额为正数，用 `DECIMAL(12,2)` 存储，类型决定收入或支出。`occurred_on` 是实际发生日期。 |
+| `users` | 用户账号。用户名唯一，`password_hash` 保存后端生成的密码哈希，`role` 标识普通用户或管理员。`is_deleted` 标识账号是否停用。 |
+| `categories` | `user_id` 为空时是共享分类，有值时仅该用户可用。`owner_key` 从 `user_id` 生成，保证同一归属、类型和名称的组合唯一。已有账单的分类可改名。删除仅支持没有关联账单的自定义分类。 |
+| `transactions` | 每笔账单归属一个用户和一个分类，外键校验类型一致。金额为正数，用 `DECIMAL(12,2)` 存储。`occurred_on` 是账单日期。`tags` 是默认空列表的 JSON 字段。`is_deleted` 为 1 的账单从明细、总览、预算、报表和导出中排除。 |
 | `budgets` | 每位用户每月最多一条总预算。`budget_month` 用该月第一天表示，例如 `2026-12-01`。预算金额为正数，提醒阈值默认 80%。 |
+| `ledger_archives` | 每位用户每月最多一条归档记录。按当月第一天保存月份，永久删除账号时一并清除。 |
 
-月度收入、月度支出和分类支出从 `transactions` 按用户及实际发生日期查询。预算查询只累计支出。已支出比例按「当月支出 ÷ 当月预算 × 100」计算，达到阈值时提示，达到 100% 时显示已达上限，仍可继续记账。余额、汇总和提醒状态由后端根据数据计算。
+报表按登录用户和账单日期汇总。月报逐日聚合，年报逐月聚合。预算只累计当月支出，按「当月支出 ÷ 当月预算 × 100」计算用量。归档通过独立表记录状态，账单仍参与报表、预算和导出。入账、编辑、删除和批量导入在写入前检查对应月份的归档状态。
 
 ## 后端连接
 
@@ -41,12 +42,30 @@ cmd.exe /d /c 'mysql --protocol=TCP --host=127.0.0.1 --port=3306 --user=root --p
 mysql --protocol=TCP --host=127.0.0.1 --port=3306 --user=wiseledger_app --password --database=wiseledger --execute="SELECT DATABASE(), VERSION(); SHOW TABLES;"
 ```
 
-## 管理员初始化
+## 现有数据库升级
 
-已有数据库先以有权限的账号执行 `migrations/002_admin.sql`，为 `users` 表补齐角色字段。新数据库的 `init.sql` 已包含这个字段。已有数据库可在项目根目录执行：
+现有数据库按编号执行缺少的迁移。全新安装运行 `init.sql` 即可建好最新结构。
+
+| 脚本 | 新增内容 |
+|---|---|
+| `002_admin.sql` | `users.role` 与角色默认值 |
+| `003_soft_delete.sql` | `users.is_deleted` 和 `transactions.is_deleted`。旧账号和账单默认有效 |
+| `004_categories_and_tags.sql` | 私有分类归属与 `transactions.tags`。历史分类保留为共享分类，旧账单标签为空 |
+| `005_monthly_archives.sql` | `ledger_archives` 归档表。历史月份默认可编辑 |
+
+在项目根目录运行所需命令，各条命令提示时输入本机 MySQL 管理员密码。也可在 Navicat 按编号运行脚本。
 
 ```powershell
 cmd.exe /d /c 'mysql --protocol=TCP --host=127.0.0.1 --port=3306 --user=root --password --default-character-set=utf8mb4 < migrations\002_admin.sql'
+cmd.exe /d /c 'mysql --protocol=TCP --host=127.0.0.1 --port=3306 --user=root --password --default-character-set=utf8mb4 < migrations\003_soft_delete.sql'
+cmd.exe /d /c 'mysql --protocol=TCP --host=127.0.0.1 --port=3306 --user=root --password --default-character-set=utf8mb4 < migrations\004_categories_and_tags.sql'
+cmd.exe /d /c 'mysql --protocol=TCP --host=127.0.0.1 --port=3306 --user=root --password --default-character-set=utf8mb4 < migrations\005_monthly_archives.sql'
 ```
+
+迁移完成后，确认 `transactions` 含 `is_deleted`、`tags` 两列，`categories` 含 `user_id`，数据库含 `ledger_archives` 表。
+
+管理员恢复账号时，账单的软删除状态与月份的归档状态会保留。永久删除已停用账号时，后端在同一事务中清理账单、预算、自定义分类、归档记录和账号。
+
+## 管理员初始化
 
 MySQL 应用账号和 `.env` 配置完成后，在项目根目录执行 `.\.venv\Scripts\python.exe -m scripts.create_admin`，按提示输入两次自定的管理员密码。脚本为固定账号 `GPWWY666` 存储 Argon2id 哈希，已有账号发生冲突时会停止。

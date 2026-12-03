@@ -1,15 +1,16 @@
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.dialects.mysql import insert
 
 from ..models.ledger import Budget
-from ..schemas.monthly import BudgetSummary, BudgetWrite, MonthKey, MonthlySummary
+from ..schemas.monthly import BudgetSummary, BudgetWrite, MonthKey, MonthlySummary, PeriodReport, YearKey
 from ..services.monthly import (
     CENTS,
     WARNING_PERCENT,
     budget_amount,
     get_monthly_summary,
+    get_period_report,
     month_bounds,
     monthly_spending,
     summarize_budget,
@@ -46,3 +47,15 @@ def set_budget(month: MonthKey, payload: BudgetWrite, user_id: CurrentUserId, db
 @router.get("/statistics/{month}", response_model=MonthlySummary)
 def get_statistics(month: MonthKey, user_id: CurrentUserId, db: DbSession) -> MonthlySummary:
     return get_monthly_summary(db, user_id, month)
+
+
+@router.get("/reports/monthly/{month}", response_model=PeriodReport)
+def monthly_report(month: MonthKey, user_id: CurrentUserId, db: DbSession, response: Response) -> PeriodReport:
+    response.headers["Cache-Control"] = "no-store"
+    return get_period_report(db, user_id, month)
+
+
+@router.get("/reports/annual/{year}", response_model=PeriodReport)
+def annual_report(year: YearKey, user_id: CurrentUserId, db: DbSession, response: Response) -> PeriodReport:
+    response.headers["Cache-Control"] = "no-store"
+    return get_period_report(db, user_id, year)

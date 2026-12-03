@@ -7,6 +7,7 @@ class RegisteredUser(BaseModel):
     id: str
     username: str
     created_at: datetime
+    is_deleted: bool
 
 
 class RegisteredUserPage(BaseModel):

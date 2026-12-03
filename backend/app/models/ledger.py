@@ -3,8 +3,8 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, FetchedValue, ForeignKey, ForeignKeyConstraint
-from sqlalchemy import Index, String, UniqueConstraint, text
+from sqlalchemy import JSON, Boolean, CheckConstraint, Computed, FetchedValue, ForeignKey
+from sqlalchemy import ForeignKeyConstraint, Index, String, UniqueConstraint, or_, text
 from sqlalchemy.dialects.mysql import BIGINT, DECIMAL, ENUM, TIMESTAMP
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -19,19 +19,36 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(50))
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(ENUM("user", "admin"), server_default="user")
+    is_deleted: Mapped[bool] = mapped_column(Boolean, server_default=text("0"))
     created_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
 
 
 class Category(Base):
     __tablename__ = "categories"
     __table_args__ = (
-        UniqueConstraint("kind", "name", name="uq_categories_kind_name"),
+        UniqueConstraint("owner_key", "kind", "name", name="uq_categories_owner_kind_name"),
         UniqueConstraint("id", "kind", name="uq_categories_id_kind"),
+        Index("ix_categories_user", "user_id"),
     )
 
     id: Mapped[int] = mapped_column(BIGINT(unsigned=True), primary_key=True)
     name: Mapped[str] = mapped_column(String(50))
     kind: Mapped[str] = mapped_column(ENUM("income", "expense"))
+    user_id: Mapped[int | None] = mapped_column(
+        BIGINT(unsigned=True), ForeignKey("users.id", name="fk_categories_user")
+    )
+    owner_key: Mapped[int] = mapped_column(
+        BIGINT(unsigned=True), Computed("COALESCE(user_id, 0)", persisted=True)
+    )
+
+    @property
+    def is_custom(self) -> bool:
+        return self.user_id is not None
+
+    @classmethod
+    def visible_to(cls, user_id: int | None):
+        shared = cls.user_id.is_(None)
+        return shared if user_id is None else or_(shared, cls.user_id == user_id)
 
 
 class Transaction(Base):
@@ -56,6 +73,8 @@ class Transaction(Base):
     amount: Mapped[Decimal] = mapped_column(DECIMAL(12, 2))
     occurred_on: Mapped[date]
     note: Mapped[str | None] = mapped_column(String(255))
+    tags: Mapped[list[str]] = mapped_column(JSON, default=list, server_default=text("(JSON_ARRAY())"))
+    is_deleted: Mapped[bool] = mapped_column(Boolean, server_default=text("0"))
     created_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
     updated_at: Mapped[datetime] = mapped_column(
         TIMESTAMP,
@@ -86,3 +105,18 @@ class Budget(Base):
         server_default=text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
         server_onupdate=FetchedValue(),
     )
+
+
+class LedgerArchive(Base):
+    __tablename__ = "ledger_archives"
+    __table_args__ = (
+        CheckConstraint("EXTRACT(DAY FROM ledger_month) = 1", name="chk_ledger_archives_month_start"),
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        BIGINT(unsigned=True),
+        ForeignKey("users.id", name="fk_ledger_archives_user", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    ledger_month: Mapped[date] = mapped_column(primary_key=True)
+    archived_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))

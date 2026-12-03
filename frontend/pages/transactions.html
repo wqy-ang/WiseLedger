@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>收支明细 · 智账</title>
-  <link rel="stylesheet" href="/assets/css/demo.css">
+  <link rel="stylesheet" href="/assets/css/demo.css?v=c70bc89b">
   <link rel="stylesheet" href="/assets/css/auth.css">
-  <link rel="stylesheet" href="/assets/css/transactions.css">
+  <link rel="stylesheet" href="/assets/css/transactions.css?v=archives">
   <script src="/assets/js/account.js" defer></script>
-  <script src="/assets/js/transactions.js" defer></script>
+  <script src="/assets/js/transactions.js?v=archives" defer></script>
   <script src="/assets/js/navigation.js" defer></script>
 </head>
 <body>
   <aside class="sidebar">
-    <a class="brand" href="/" aria-label="智账首页">智账</a>
+    <a class="brand" href="/" aria-label="WiseLedger首页">WiseLedger</a>
     <nav aria-label="主导航" data-user-menu="/transactions"></nav>
     <div class="account-nav" id="account-nav" hidden>
       <div id="guest-links">
@@ -43,9 +43,31 @@
         </select>
       </label>
       <label>分类 <select name="category"><option value="">全部</option></select></label>
+      <label>标签 <input name="tag" type="text" maxlength="20" placeholder="输入完整标签"></label>
       <button type="submit">查询</button>
       <button type="button" class="secondary" id="clear-filters">清除筛选</button>
     </form>
+
+    <section class="archive-panel" id="archive-panel" aria-label="账本归档" hidden>
+      <div class="archive-controls">
+        <p id="archive-month-status"></p>
+        <button type="button" class="secondary" id="archive-month" disabled>归档账本</button>
+        <label for="archived-months">已归档月份</label>
+        <select id="archived-months" disabled><option value="">暂无归档</option></select>
+      </div>
+      <p class="ledger-status" id="archive-feedback" role="status" hidden></p>
+    </section>
+
+    <section class="excel-tools" aria-label="Excel 账单">
+      <div class="excel-actions">
+        <button type="button" class="secondary" id="excel-template" disabled>下载 Excel 模板</button>
+        <button type="button" class="secondary" id="excel-import" disabled>导入 Excel</button>
+        <button type="button" class="secondary" id="excel-export" disabled>导出 Excel</button>
+        <input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      </div>
+      <p class="excel-hint">导出包含当前查询的全部分页。导入仅支持 .xlsx，重复导入会新增账单。</p>
+      <p class="ledger-status excel-status" id="excel-status" role="status" hidden></p>
+    </section>
 
     <p class="ledger-status" id="ledger-status" role="status">正在读取收支记录…</p>
     <section class="ledger-panel" aria-label="收支记录">
@@ -95,6 +117,10 @@
       <input id="record-date" name="date" type="date" min="1000-01-01" max="9999-12-31" required>
       <label for="record-note">备注（选填）</label>
       <textarea id="record-note" name="note" rows="2" maxlength="255"></textarea>
+      <label for="record-tags">标签（选填）</label>
+      <input id="record-tags" name="tags" type="text" placeholder="例如 校园，日常"
+             aria-describedby="record-tags-help">
+      <small id="record-tags-help">用逗号分隔。最多 10 个，每个最多 20 个字符。</small>
       <p id="form-status" class="ledger-status" role="alert" hidden></p>
       <footer class="dialog-actions">
         <button id="save-record" type="submit">保存</button>
