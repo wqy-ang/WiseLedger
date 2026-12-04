@@ -10,6 +10,7 @@
     ["/budgets", "预算管理"],
     ["/statistics", "统计分析"],
     ["/categories", "记账分类"],
+    ["/profile", "个人中心"],
   ];
   const filePreview = location.protocol === "file:";
   const current = filePreview ? menu.dataset.userMenu : location.pathname;

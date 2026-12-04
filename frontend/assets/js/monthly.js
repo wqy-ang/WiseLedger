@@ -23,7 +23,9 @@
   const trendChart = byId("trend-chart");
   const zoomOut = byId("trend-zoom-out");
   const zoomIn = byId("trend-zoom-in");
-  const zoomReset = byId("trend-reset");
+  const resetForm = byId("trend-reset-form");
+  const resetLimit = byId("trend-reset-limit");
+  const maxTrendCeiling = 10_000_000_000; // ¥100,000,000 in cents.
   const trendColors = { income: "#087565", expense: "#b45128" };
   const pieColors = ["#087565", "#d17a4e", "#4e73ab", "#8a5690", "#9b751c", "#288498", "#bd5580", "#688245"];
   const axisNumber = new Intl.NumberFormat("zh-CN", { notation: "compact", maximumFractionDigits: 2 });
@@ -41,7 +43,9 @@
   let loadCount = 0;
   let trendIndex = 0;
   let trendBounds = null;
-  let trendZoom = 1;
+  let trendCeiling = null;
+  let autoTrendCeiling = null;
+  let resetTrendCeiling = null;
 
   function localMonth() {
     const today = new Date();
@@ -179,7 +183,7 @@
     const points = report.trend;
     const hasRecords = report.record_count > 0;
     trendBounds = null;
-    trendZoom = 1;
+    trendCeiling = null;
     byId("trend-plot").hidden = !hasRecords;
     byId("trend-zoom-controls").hidden = !hasRecords;
     byId("trend-details").hidden = !hasRecords;
@@ -195,14 +199,22 @@
       return row;
     });
     byId("trend-rows").replaceChildren(...rows);
-    if (hasRecords) drawTrend();
+    if (hasRecords) {
+      const peak = Math.max(1, ...points.flatMap(({ income, expense }) =>
+        [Number(decimalHundredths(income)), Number(decimalHundredths(expense))]));
+      const targetStep = Math.min(peak, maxTrendCeiling) / 4;
+      const power = 10 ** Math.floor(Math.log10(targetStep));
+      const niceStep = [1, 2, 5, 10].find(n => n * power >= targetStep) * power;
+      autoTrendCeiling = Math.min(maxTrendCeiling, Math.max(4, 4 * niceStep));
+      setTrendCeiling(resetTrendCeiling ?? autoTrendCeiling);
+    }
   }
 
   function drawTrend() {
     const points = report?.trend;
     const width = trendChart.clientWidth;
     const height = trendChart.clientHeight;
-    if (!points || !width || !height) return;
+    if (!points || !trendCeiling || !width || !height) return;
     const ctx = trendChart.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
     const pixelWidth = Math.round(width * dpr);
@@ -215,21 +227,18 @@
     const series = Object.keys(trendColors).map(kind => ({
       kind, values: points.map(point => Number(decimalHundredths(point[kind]))),
     }));
-    const max = Math.max(1, ...series.flatMap(({ values }) => values));
-    const power = 10 ** Math.floor(Math.log10(max / 4));
-    const fullStep = Math.max(1, [1, 2, 5, 10].find(n => n * power >= max / 4) * power);
-    const step = Math.max(1, Math.ceil(fullStep / trendZoom));
-    const ceiling = step * 4;
+    const ceiling = trendCeiling;
     const top = 14;
     const bottom = height - 28;
     const right = width - 16;
-    const axisLabels = Array.from({ length: 5 }, (_, tick) => "¥" + axisNumber.format(tick * step / 100));
+    const ticks = [...new Set(Array.from({ length: 5 }, (_, tick) => Math.round(tick * ceiling / 4)))];
+    const axisLabels = ticks.map(value => "¥" + axisNumber.format(value / 100));
     const left = Math.ceil(Math.max(...axisLabels.map(label => ctx.measureText(label).width))) + 12;
     const spacing = (right - left) / (points.length - 1);
-    trendBounds = { left, spacing, fullStep };
-    zoomOut.disabled = zoomReset.disabled = trendZoom === 1;
-    zoomIn.disabled = trendZoom >= fullStep;
-    byId("trend-clipped").hidden = max <= ceiling;
+    trendBounds = { left, spacing };
+    zoomOut.disabled = ceiling === maxTrendCeiling;
+    zoomIn.disabled = ceiling === 1;
+    byId("trend-clipped").hidden = series.every(({ values }) => values.every(value => value <= ceiling));
     trendChart.setAttribute("aria-label",
       `收支趋势折线图，金额轴从 ¥0 到 ${axisCurrency.format(ceiling / 100)}，完整数据见下方趋势明细`);
     const x = (index) => left + spacing * index;
@@ -240,8 +249,7 @@
     ctx.textBaseline = "middle";
     ctx.textAlign = "right";
     for (let tick = 0; tick < axisLabels.length; tick++) {
-      const value = tick * step;
-      const line = y(value);
+      const line = y(ticks[tick]);
       ctx.beginPath();
       ctx.moveTo(left, line);
       ctx.lineTo(right, line);
@@ -287,13 +295,18 @@
     if (byId("trend-point").textContent !== readout) byId("trend-point").textContent = readout;
   }
 
-  function setTrendZoom(zoom) {
-    if (!trendBounds || content.hidden) return false;
-    const next = Math.min(trendBounds.fullStep, Math.max(1, zoom));
-    if (next === trendZoom) return false;
-    trendZoom = next;
+  function setTrendCeiling(ceiling) {
+    if (content.hidden || !report?.record_count) return false;
+    const next = Math.min(maxTrendCeiling, Math.max(1, ceiling));
+    if (next === trendCeiling) return false;
+    trendCeiling = next;
     drawTrend();
     return true;
+  }
+
+  function zoomTrend(factor) {
+    const scaled = trendCeiling * factor;
+    return setTrendCeiling(factor < 1 ? Math.floor(scaled) : Math.ceil(scaled));
   }
 
   function renderRecent(records) {
@@ -460,14 +473,19 @@
   if (mode === "statistics") {
     new ResizeObserver(drawTrend).observe(trendChart);
     const zoomFactor = 1.5;
-    zoomOut.addEventListener("click", () => setTrendZoom(trendZoom / zoomFactor));
-    zoomIn.addEventListener("click", () => setTrendZoom(trendZoom * zoomFactor));
-    zoomReset.addEventListener("click", () => setTrendZoom(1));
+    zoomOut.addEventListener("click", () => zoomTrend(zoomFactor));
+    zoomIn.addEventListener("click", () => zoomTrend(1 / zoomFactor));
+    resetForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!resetLimit.reportValidity()) return;
+      resetTrendCeiling = resetLimit.value === "" ? null : Math.round(resetLimit.valueAsNumber * 100);
+      setTrendCeiling(resetTrendCeiling ?? autoTrendCeiling);
+    });
     trendChart.addEventListener("wheel", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || !event.deltaY) return;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? trendChart.clientHeight : 1;
       const delta = Math.max(-200, Math.min(200, event.deltaY * unit));
-      if (setTrendZoom(trendZoom * Math.exp(-delta * 0.004)) && event.cancelable) event.preventDefault();
+      if (zoomTrend(Math.exp(delta * 0.004)) && event.cancelable) event.preventDefault();
     }, { passive: false });
     trendChart.addEventListener("pointermove", (event) => {
       if (!report || !trendBounds) return;

@@ -10,10 +10,29 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(50) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
+    theme ENUM('teal', 'blue', 'violet', 'amber') NOT NULL DEFAULT 'teal',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS user_avatars (
+    user_id BIGINT UNSIGNED NOT NULL,
+    image MEDIUMBLOB NOT NULL,
+    PRIMARY KEY (user_id),
+    CONSTRAINT fk_user_avatars_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS savings_goals (
+    user_id BIGINT UNSIGNED NOT NULL,
+    target_amount DECIMAL(12, 2) NOT NULL,
+    saved_amount DECIMAL(12, 2) NOT NULL,
+    deadline DATE NOT NULL,
+    PRIMARY KEY (user_id),
+    CONSTRAINT fk_savings_goals_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT chk_savings_goals_target CHECK (target_amount > 0),
+    CONSTRAINT chk_savings_goals_saved CHECK (saved_amount >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE IF NOT EXISTS categories (
@@ -92,6 +111,6 @@ ON DUPLICATE KEY UPDATE name = categories.name;
 SELECT DATABASE() AS active_database, VERSION() AS mysql_version;
 SELECT TABLE_NAME, ENGINE FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_SCHEMA = DATABASE()
-  AND TABLE_NAME IN ('users', 'categories', 'transactions', 'budgets', 'ledger_archives')
+  AND TABLE_NAME IN ('users', 'categories', 'transactions', 'budgets', 'ledger_archives', 'user_avatars', 'savings_goals')
 ORDER BY TABLE_NAME;
 SELECT kind, COUNT(*) AS category_count FROM categories WHERE user_id IS NULL GROUP BY kind ORDER BY kind;

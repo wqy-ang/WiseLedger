@@ -6,6 +6,29 @@ const signedIn = document.querySelector("#signed-in");
 const username = document.querySelector("#signed-in-user");
 const accountStatus = document.querySelector("#account-status");
 const logout = document.querySelector("#logout");
+const profileInitial = document.querySelector("[data-profile-initial]");
+
+const identity = document.createElement("div");
+identity.className = "account-identity";
+const avatar = document.createElement("span");
+avatar.className = "account-avatar";
+avatar.setAttribute("aria-hidden", "true");
+const avatarInitial = document.createElement("b");
+const avatarImage = document.createElement("img");
+avatarImage.alt = "";
+avatarImage.hidden = true;
+avatar.append(avatarInitial, avatarImage);
+username.before(identity);
+identity.append(avatar, username);
+
+function showSidebarAvatar(url) {
+  avatarImage.hidden = !url;
+  avatarInitial.hidden = !!url;
+  if (url) avatarImage.src = url;
+  else avatarImage.removeAttribute("src");
+}
+
+document.addEventListener("wiseledger:avatar", (event) => showSidebarAvatar(event.detail));
 
 async function loadAccount() {
   accountNav.hidden = false;
@@ -20,10 +43,21 @@ async function loadAccount() {
       return;
     }
     username.textContent = account.username;
+    const profileName = document.querySelector("[data-profile-name]");
+    const initial = Array.from(account.username)[0].toLocaleUpperCase();
+    avatarInitial.textContent = initial;
+    if (profileName) profileName.textContent = account.username;
+    if (profileInitial) profileInitial.textContent = initial;
     guestLinks.hidden = true;
     signedIn.hidden = false;
+    if (!profileInitial) {
+      const photo = await fetch("/api/profile/avatar", { cache: "no-store" });
+      if (photo.status === 200 && photo.headers.get("content-type") === "image/png") {
+        showSidebarAvatar(URL.createObjectURL(await photo.blob()));
+      }
+    }
   } catch {
-    // Keep the login and registration links available while the service is unreachable.
+    // Keep the guest links or account initial visible when data cannot be loaded.
   }
 }
 

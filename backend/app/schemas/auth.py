@@ -24,10 +24,17 @@ class RegisterRequest(LoginRequest):
     password: SecretStr = Field(min_length=8, max_length=128)
 
 
+class ChangePasswordRequest(BaseModel):
+    current_password: SecretStr = Field(min_length=1, max_length=128)
+    new_password: SecretStr = Field(min_length=8, max_length=128)
+
+
 AccountRole = Literal["user", "admin"]
+ThemeName = Literal["teal", "blue", "violet", "amber"]
 
 
 class AccountResponse(BaseModel):
     id: int
     username: str
     role: AccountRole
+    theme: ThemeName = "teal"

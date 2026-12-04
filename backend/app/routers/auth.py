@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db, get_session_factory
 from ..models.ledger import User
-from ..schemas.auth import AccountResponse, LoginRequest, RegisterRequest
+from ..schemas.auth import AccountResponse, ChangePasswordRequest, LoginRequest, RegisterRequest
 from ..services.auth import (
     ADMIN_USERNAME,
     SESSION_COOKIE_NAME,
@@ -34,7 +34,7 @@ def require_same_origin(request: Request) -> None:
 
 
 def account_response(user: User) -> AccountResponse:
-    return AccountResponse(id=user.id, username=user.username, role=user.role)
+    return AccountResponse(id=user.id, username=user.username, role=user.role, theme=user.theme)
 
 
 def get_optional_account(token: SessionToken) -> AccountResponse | None:
@@ -153,6 +153,33 @@ def login(payload: LoginRequest, request: Request, db: DbSession, response: Resp
 def current_account(account: SignedInAccount, response: Response) -> AccountResponse:
     response.headers["Cache-Control"] = "no-store"
     return account
+
+
+@router.put("/password", status_code=204, dependencies=[Depends(require_same_origin)])
+def change_password(
+    payload: ChangePasswordRequest, user_id: CurrentUserId, token: SessionToken,
+    request: Request, db: DbSession,
+) -> Response:
+    user = db.scalar(
+        select(User).where(User.id == user_id, User.is_deleted.is_(False)).with_for_update()
+    )
+    if user is None or token is None or sessions.user_id(token) != user_id:
+        raise HTTPException(status_code=401, detail="请先登录。")
+
+    current = payload.current_password.get_secret_value()
+    new = payload.new_password.get_secret_value()
+    if not verify_password(current, user.password_hash):
+        raise HTTPException(status_code=400, detail="旧密码不正确。")
+    if current == new:
+        raise HTTPException(status_code=422, detail="新密码须与旧密码不同。")
+
+    user.password_hash = hash_password(new)
+    db.commit()
+    sessions.revoke_user(user_id)
+    response = Response(status_code=204, headers={"Cache-Control": "no-store"})
+    clear_cookie(response, request, SESSION_COOKIE_PATH)
+    clear_cookie(response, request, "/api")
+    return response
 
 
 @router.post("/logout", status_code=204, dependencies=[Depends(require_same_origin)])

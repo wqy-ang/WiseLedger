@@ -6,8 +6,8 @@
 }
 
 .category-secondary {
-  background: #edf4f5;
-  border-color: #ccdce1;
+  background: var(--surface-tint);
+  border-color: var(--line);
   color: #264857;
 }
 

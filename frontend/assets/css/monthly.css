@@ -135,13 +135,13 @@ progress {
   appearance: none;
   border: 0;
   border-radius: 1rem;
-  background: #e2ecef;
+  background: var(--surface-tint-strong);
   overflow: hidden;
 }
 
-progress::-webkit-progress-bar { background: #e2ecef; }
-progress::-webkit-progress-value { background: #07847a; }
-progress::-moz-progress-bar { background: #07847a; }
+progress::-webkit-progress-bar { background: var(--surface-tint-strong); }
+progress::-webkit-progress-value { background: var(--teal); }
+progress::-moz-progress-bar { background: var(--teal); }
 
 .budget-notice, .report-message {
   padding: 0.7rem 0.8rem;
@@ -198,7 +198,7 @@ progress::-moz-progress-bar { background: #07847a; }
   margin-bottom: 1rem;
 }
 
-.trend-controls, .trend-zoom {
+.trend-controls, .trend-zoom, .trend-reset-form {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -214,6 +214,21 @@ progress::-moz-progress-bar { background: #07847a; }
   min-height: 2.25rem;
   padding: 0.3rem 0.55rem;
   font-size: 0.88rem;
+}
+
+.trend-reset-form {
+  font-size: 0.88rem;
+}
+
+#trend-reset-limit {
+  width: 8.25rem;
+  max-width: 100%;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  color: inherit;
+  font: inherit;
 }
 
 .trend-zoom-hint {
@@ -303,7 +318,7 @@ progress::-moz-progress-bar { background: #07847a; }
   white-space: nowrap;
 }
 
-.recent-scroll thead { background: #e8f0f2; }
+.recent-scroll thead { background: var(--surface-tint-strong); }
 .recent-scroll .recent-note { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 6rem; }
 .recent-scroll .recent-amount { text-align: right; font-variant-numeric: tabular-nums; }
 .recent-amount.income { color: var(--teal); font-weight: 700; }
@@ -320,7 +335,7 @@ progress::-moz-progress-bar { background: #07847a; }
 .budget-dialog form { display: grid; gap: 0.65rem; }
 .dialog-actions { display: flex; gap: 0.65rem; margin-top: 0.45rem; }
 .dialog-actions button { flex: 1; }
-.button-secondary { border-color: #ccdce1; background: #edf4f5; color: #264857; }
+.button-secondary { border-color: var(--line); background: var(--surface-tint); color: #264857; }
 
 @media (max-width: 850px) {
   .report-grid { grid-template-columns: minmax(0, 1fr); }

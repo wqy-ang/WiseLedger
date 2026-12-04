@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from sqlalchemy import JSON, Boolean, CheckConstraint, Computed, FetchedValue, ForeignKey
 from sqlalchemy import ForeignKeyConstraint, Index, String, UniqueConstraint, or_, text
-from sqlalchemy.dialects.mysql import BIGINT, DECIMAL, ENUM, TIMESTAMP
+from sqlalchemy.dialects.mysql import BIGINT, DECIMAL, ENUM, MEDIUMBLOB, TIMESTAMP
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base
@@ -19,8 +19,39 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(50))
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(ENUM("user", "admin"), server_default="user")
+    theme: Mapped[str] = mapped_column(ENUM("teal", "blue", "violet", "amber"), server_default="teal")
     is_deleted: Mapped[bool] = mapped_column(Boolean, server_default=text("0"))
     created_at: Mapped[datetime] = mapped_column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
+
+
+class UserAvatar(Base):
+    __tablename__ = "user_avatars"
+
+    user_id: Mapped[int] = mapped_column(
+        BIGINT(unsigned=True),
+        ForeignKey("users.id", name="fk_user_avatars_user", ondelete="CASCADE"),
+        primary_key=True,
+        autoincrement=False,
+    )
+    image: Mapped[bytes] = mapped_column(MEDIUMBLOB)
+
+
+class SavingsGoal(Base):
+    __tablename__ = "savings_goals"
+    __table_args__ = (
+        CheckConstraint("target_amount > 0", name="chk_savings_goals_target"),
+        CheckConstraint("saved_amount >= 0", name="chk_savings_goals_saved"),
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        BIGINT(unsigned=True),
+        ForeignKey("users.id", name="fk_savings_goals_user", ondelete="CASCADE"),
+        primary_key=True,
+        autoincrement=False,
+    )
+    target_amount: Mapped[Decimal] = mapped_column(DECIMAL(12, 2))
+    saved_amount: Mapped[Decimal] = mapped_column(DECIMAL(12, 2))
+    deadline: Mapped[date]
 
 
 class Category(Base):

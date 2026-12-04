@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>收支总览 · 智账</title>
-  <link rel="stylesheet" href="./assets/css/demo.css?v=c70bc89b">
-  <link rel="stylesheet" href="./assets/css/auth.css">
-  <link rel="stylesheet" href="./assets/css/monthly.css?v=trend-zoom">
-  <script src="./assets/js/account.js" defer></script>
-  <script src="./assets/js/monthly.js?v=trend-zoom" defer></script>
-  <script src="./assets/js/navigation.js" defer></script>
+  <link rel="stylesheet" href="./assets/css/demo.css?v=theme">
+  <link rel="stylesheet" href="./assets/css/auth.css?v=theme">
+  <link rel="stylesheet" href="./assets/css/monthly.css?v=trend-limit">
+  <script src="./assets/js/account.js?v=sidebar-avatar" defer></script>
+  <script src="./assets/js/monthly.js?v=trend-limit" defer></script>
+  <script src="./assets/js/navigation.js?v=profile" defer></script>
 </head>
 <body data-page="overview">
   <aside class="sidebar">
@@ -64,13 +64,18 @@
             <div class="trend-zoom" id="trend-zoom-controls" role="group" aria-label="缩放金额轴">
               <button type="button" id="trend-zoom-out" class="button-secondary" aria-label="缩小金额轴" disabled>−</button>
               <button type="button" id="trend-zoom-in" class="button-secondary" aria-label="放大金额轴" disabled>＋</button>
-              <button type="button" id="trend-reset" class="button-secondary" disabled>重置缩放</button>
+              <form id="trend-reset-form" class="trend-reset-form">
+                <label for="trend-reset-limit">重置上限（元）</label>
+                <input id="trend-reset-limit" type="number" min="0.01" max="100000000" step="0.01"
+                       inputmode="decimal" placeholder="自动" aria-describedby="trend-zoom-hint">
+                <button type="submit" id="trend-reset" class="button-secondary">重置缩放</button>
+              </form>
             </div>
           </div>
         </div>
         <p class="quiet" id="trend-empty" hidden>所选期间暂无收支记录。</p>
         <div id="trend-plot">
-          <p class="quiet trend-zoom-hint">在图上滚动可缩放金额轴。<span id="trend-clipped" hidden>部分峰值超出显示范围。</span></p>
+          <p class="quiet trend-zoom-hint" id="trend-zoom-hint">在图上滚动可缩放金额轴，最高 1 亿元。重置上限留空时自动适配。<span id="trend-clipped" hidden> 部分峰值超出显示范围，金额详见下方明细。</span></p>
           <canvas id="trend-chart" role="img" aria-label="收支趋势折线图，完整数据见下方趋势明细"></canvas>
           <p id="trend-point" class="trend-point" aria-live="polite"></p>
         </div>

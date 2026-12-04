@@ -1,12 +1,61 @@
 :root {
   color-scheme: light;
   color: #172a39;
-  background: #edf3f5;
+  background: var(--page-bg);
   font-family: "Microsoft YaHei", system-ui, sans-serif;
+  --page-bg: #edf3f5;
   --sidebar: #102332;
-  --teal: #076d65;
+  --accent: #076d65;
+  --teal: var(--accent);
+  --sidebar-hover: #213c4d;
+  --sidebar-active: #14695f;
+  --sidebar-border: #365263;
+  --accent-soft: #e4f2ee;
+  --accent-border: #badbd5;
+  --accent-ink: #205753;
+  --surface-tint: #edf4f5;
+  --surface-tint-strong: #e8f0f2;
+  --focus: #0ca393;
   --muted: #4a6170;
   --line: #d9e4e9;
+}
+
+:root[data-theme="blue"],
+.theme-option[data-palette="blue"] {
+  --page-bg: #edf2fa;
+  --sidebar: #152945;
+  --accent: #2859a1;
+}
+
+:root[data-theme="violet"],
+.theme-option[data-palette="violet"] {
+  --page-bg: #f4f0f9;
+  --sidebar: #2b1c43;
+  --accent: #69449b;
+}
+
+:root[data-theme="amber"],
+.theme-option[data-palette="amber"] {
+  --page-bg: #faf3e9;
+  --sidebar: #392719;
+  --accent: #8c4813;
+}
+
+:root[data-theme]:not([data-theme="teal"]) {
+  --sidebar-hover: color-mix(in srgb, var(--sidebar) 85%, white);
+  --sidebar-active: var(--accent);
+  --sidebar-border: color-mix(in srgb, var(--sidebar) 75%, white);
+  --accent-soft: color-mix(in srgb, var(--accent) 11%, white);
+  --accent-border: color-mix(in srgb, var(--accent) 31%, white);
+  --accent-ink: color-mix(in srgb, var(--accent) 80%, black);
+  --surface-tint: color-mix(in srgb, var(--accent) 7%, white);
+  --surface-tint-strong: color-mix(in srgb, var(--accent) 12%, white);
+  --line: color-mix(in srgb, var(--accent) 17%, white);
+  --focus: var(--accent);
+}
+
+.theme-option[data-palette="teal"] {
+  --accent: #076d65;
 }
 
 *, *::before, *::after {
@@ -58,12 +107,12 @@ body {
 }
 
 .sidebar nav a:hover {
-  background: #213c4d;
+  background: var(--sidebar-hover);
 }
 
 .sidebar nav .nav-current,
 .sidebar nav .nav-current:hover {
-  background: #14695f;
+  background: var(--sidebar-active);
   color: #fff;
   font-weight: 700;
 }
@@ -149,10 +198,10 @@ button:disabled {
   gap: 0.4rem 1.1rem;
   margin: 1.2rem 0;
   padding: 0.8rem 1rem;
-  border: 1px solid #badbd5;
+  border: 1px solid var(--accent-border);
   border-radius: 0.65rem;
-  background: #e4f2ee;
-  color: #205753;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
   font-size: 0.92rem;
 }
 
@@ -187,7 +236,7 @@ li.empty {
 }
 
 :focus-visible {
-  outline: 3px solid #0ca393;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 

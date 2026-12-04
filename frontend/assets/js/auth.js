@@ -2,7 +2,7 @@
 
 const isRegister = location.pathname === "/register";
 const params = new URLSearchParams(location.search);
-const allowedPages = ["/", "/transactions", "/budgets", "/statistics"];
+const allowedPages = ["/", "/transactions", "/budgets", "/statistics", "/profile"];
 function safeReturnTarget(value) {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/";
   const url = new URL(value, location.origin);
@@ -45,7 +45,9 @@ if (isRegister) {
   if (returnQuery) {
     document.querySelector("#switch-link").href = "/register?" + returnQuery;
   }
-  if (params.get("registered") === "1") {
+  if (params.get("password_changed") === "1") {
+    showStatus("密码已修改，请使用新密码登录。", "success");
+  } else if (params.get("registered") === "1") {
     showStatus("注册成功，请登录。", "success");
   }
 }

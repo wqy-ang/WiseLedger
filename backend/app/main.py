@@ -9,7 +9,7 @@ from fastapi.openapi.docs import (
     get_swagger_ui_html,
     get_swagger_ui_oauth2_redirect_html,
 )
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -19,6 +19,7 @@ from .routers.archives import router as archives_router
 from .routers.auth import OptionalAccount, require_admin, router as auth_router
 from .routers.categories import router as categories_router
 from .routers.monthly import router as monthly_router
+from .routers.profile import router as profile_router
 from .routers.transactions import router as transactions_router
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
@@ -36,6 +37,7 @@ app.include_router(archives_router)
 app.include_router(categories_router)
 app.include_router(transactions_router)
 app.include_router(monthly_router)
+app.include_router(profile_router)
 app.mount("/assets", StaticFiles(directory=FRONTEND_DIR / "assets"), name="assets")
 
 
@@ -66,9 +68,13 @@ def page(file_name: str) -> FileResponse:
 
 
 def ordinary_page(file_name: str, account: OptionalAccount) -> Response:
-    if account is not None and account.role == "admin":
+    if account is None:
+        return page(file_name)
+    if account.role == "admin":
         return redirect("/admin")
-    return page(file_name)
+    markup = (FRONTEND_DIR / file_name).read_text(encoding="utf-8")
+    themed_markup = markup.replace('<html lang="zh-CN">', f'<html lang="zh-CN" data-theme="{account.theme}">', 1)
+    return HTMLResponse(themed_markup, headers={"Cache-Control": "private, no-store"})
 
 
 @app.get("/", include_in_schema=False)
@@ -94,6 +100,13 @@ def transactions_page(account: OptionalAccount) -> Response:
 @app.get("/categories", include_in_schema=False)
 def categories_page(account: OptionalAccount) -> Response:
     return ordinary_page("pages/categories.html", account)
+
+
+@app.get("/profile", include_in_schema=False)
+def profile_page(account: OptionalAccount) -> Response:
+    if account is None:
+        return redirect("/login?next=%2Fprofile")
+    return ordinary_page("pages/profile.html", account)
 
 
 @app.get("/admin", include_in_schema=False)

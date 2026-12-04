@@ -39,8 +39,8 @@
 }
 
 .secondary {
-  border-color: #ccdce1;
-  background: #edf4f5;
+  border-color: var(--line);
+  background: var(--surface-tint);
   color: #264857;
 }
 
@@ -123,7 +123,7 @@ table {
 }
 
 thead {
-  background: #e8f0f2;
+  background: var(--surface-tint-strong);
   color: #223e4c;
 }
 
@@ -155,8 +155,8 @@ th, td:not(.note-cell, .table-message) {
   max-width: 100%;
   padding: 0.1rem 0.45rem;
   border-radius: 0.4rem;
-  background: #e4f2ee;
-  color: #205753;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
   font-size: 0.82rem;
   overflow-wrap: anywhere;
 }
@@ -202,7 +202,7 @@ td.table-message {
 }
 
 .actions button:hover {
-  background: #edf4f5;
+  background: var(--surface-tint);
 }
 
 .pager, .pager > div {
@@ -296,7 +296,7 @@ td.table-message {
 
 .kind-options label:has(input:checked) {
   border-color: var(--teal);
-  background: #e4f2ee;
+  background: var(--accent-soft);
 }
 
 .record-dialog textarea {
